@@ -4,137 +4,187 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin 後台 · 隱哈歌利 En-hakkore</title>
-  <meta name="description" content="隱哈歌利內部後台，檢視奉獻紀錄。">
+  <meta name="description" content="隱哈歌利內部後台，管理奉獻、資源與房源資料。">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.png">
-  <!-- assets/fonts/ 下沒有 Regular 這個字重，舊的 preload 是 404 -->
-  <link rel="preload" href="assets/fonts/ShiweiSiJiChun-Medium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/ShiweiSiJiChun-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/FreightTextPro-Book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
 </head>
-<body data-page="admin">
-
-<div data-include="icons"></div>
-<div data-include="header"></div>
-
+<body>
 <main>
-  <div class="admin-shell">
-
-    <!-- ============================================================
-         未登入視圖：使用 Google 登入
-         ============================================================ -->
-    <section class="admin-auth" id="loginView" hidden>
-      <div class="admin-auth-card">
-        <div class="hero-symbol"></div>
-        <h1>後台登入</h1>
-        <p class="lead">此頁僅供隱哈歌利管理者使用。請以獲授權的 Google 帳號登入。</p>
-        <button class="btn btn-primary" id="btnGoogleLogin" type="button">
-          使用 Google 登入
-          <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
-        </button>
-        <p class="admin-auth-err" id="loginErr" role="alert"></p>
+  <section class="admin-auth" id="authView" aria-labelledby="authTitle">
+    <div class="admin-auth-card">
+      <h1 id="authTitle">隱哈歌利管理後台</h1>
+      <p id="authStatus" role="status">正在確認登入狀態…</p>
+      <p id="authAccount" class="admin-account" hidden></p>
+      <div class="admin-auth-actions">
+        <button class="btn btn-primary" id="btnGoogleLogin" type="button" hidden>使用 Google 登入</button>
+        <button class="btn" id="btnAuthRetry" type="button" hidden>重新檢查</button>
+        <button class="btn" id="btnAuthLogout" type="button" hidden>登出</button>
       </div>
-    </section>
+      <p class="admin-error" id="loginErr" role="alert" hidden></p>
+    </div>
+  </section>
 
-    <!-- ============================================================
-         登入後視圖：奉獻紀錄表格
-         ============================================================ -->
-    <section class="admin-panel" id="panelView" hidden>
+  <div class="admin-shell" id="panelView" hidden>
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-heading">
+        <strong>隱哈歌利管理後台</strong>
+        <button class="btn admin-menu-toggle" id="btnMenu" type="button"
+                aria-expanded="false" aria-controls="adminSidebarContent">管理選單</button>
+      </div>
+      <div class="admin-sidebar-content" id="adminSidebarContent">
+        <nav aria-label="管理頁面" id="adminNav">
+          <a href="#contacts">聯絡訊息</a>
+          <a href="#volunteers">志工報名</a>
+          <a href="#donations">奉獻紀錄</a>
+          <a href="#resources">資源管理</a>
+          <a class="admin-subnav" href="#resources/options">資源下拉選項</a>
+          <a href="#housing">房源管理</a>
+          <a class="admin-subnav" href="#housing/options">房源下拉選項</a>
+        </nav>
+        <div class="admin-sidebar-account">
+          <span id="currentUser" class="admin-account"></span>
+          <button class="btn" id="btnLogout" type="button">登出</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="admin-panel" aria-labelledby="adminTitle">
       <header class="admin-header">
         <div>
-          <div class="section-eyebrow">ADMIN · 後台</div>
-          <!-- 標題右側 dropdown：切換表單來源（奉獻／志工／聯絡） -->
-          <div class="admin-title-row">
-            <h1 id="adminTitle">奉獻紀錄</h1>
-            <select id="sourceSelect" class="admin-source-select" aria-label="切換表單來源">
-              <option value="donations">奉獻 Donations</option>
-              <option value="volunteers">志工報名 Volunteers</option>
-              <option value="contacts">聯絡訊息 Contacts</option>
-            </select>
-          </div>
-          <p class="lead">
-            共 <span id="rowCount">0</span> 筆
-            · 登入者：<span id="currentUser" class="admin-user"></span>
-          </p>
+          <h1 id="adminTitle" tabindex="-1">奉獻紀錄</h1>
+          <p id="rowCount" class="admin-count" hidden></p>
         </div>
         <div class="admin-header-actions">
-          <button class="btn btn-primary" id="btnExport" type="button">
-            匯出 CSV
-            <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
-          </button>
-          <button class="btn btn-ghost" id="btnLogout" type="button">登出</button>
+          <button class="btn" id="btnExport" type="button" hidden>匯出 CSV</button>
+          <button class="btn" id="btnImport" type="button" hidden>匯入 CSV</button>
+          <button class="btn btn-primary" id="btnNewListing" type="button" hidden>新增資料</button>
+          <input id="csvImportFile" type="file" accept=".csv,text/csv" hidden>
         </div>
       </header>
 
-      <!-- 友善錯誤訊息（例如無檢視權限） -->
-      <p class="admin-notice" id="adminNotice" role="alert" hidden></p>
+      <p class="admin-notice" id="adminNotice" role="status" hidden></p>
 
-      <div class="admin-table-wrap">
-        <table class="admin-table" id="adminTable">
+      <section class="admin-listing-form" id="catalogOptions" aria-labelledby="adminTitle" hidden>
+        <div class="admin-listing-form__heading">
+          <p>移除選項後，已使用該選項的資料會保留原值。</p>
+        </div>
+        <form id="catalogOptionsForm">
+          <fieldset class="admin-listing-fields" id="catalogOptionsControls">
+            <div class="admin-listing-field">
+              <label class="admin-listing-field__label" for="catalogOptionField">欄位</label>
+              <select id="catalogOptionField"></select>
+            </div>
+            <div class="admin-listing-field">
+              <label class="admin-listing-field__label" for="catalogOptionMode">輸入方式</label>
+              <select id="catalogOptionMode">
+                <option value="text">文字</option>
+                <option value="choice">下拉選單</option>
+              </select>
+            </div>
+            <div class="admin-listing-field" id="catalogOptionAdd" hidden>
+              <label class="admin-listing-field__label" for="catalogOptionValue">新增選項</label>
+              <input id="catalogOptionValue" type="text" maxlength="999">
+              <button class="btn" type="submit">新增選項</button>
+            </div>
+            <ul class="admin-option-list" id="catalogOptionList" aria-label="已儲存的選項"></ul>
+          </fieldset>
+        </form>
+        <p id="catalogOptionsStatus" role="status" hidden></p>
+      </section>
+
+      <dialog class="admin-listing-dialog" id="listingDialog" aria-labelledby="listingFormTitle">
+        <form class="admin-listing-form" id="listingForm">
+          <div class="admin-listing-form__heading">
+            <h2 id="listingFormTitle">新增資料</h2>
+            <p>勾選要公開的欄位；未勾選的欄位只會留在管理後台。</p>
+          </div>
+          <p class="admin-notice" id="listingNotice" role="status" hidden></p>
+          <div class="admin-listing-fields" id="listingFields"></div>
+          <label class="admin-publish-toggle">
+            <input id="listingPublished" type="checkbox">
+            <span>發布到前台</span>
+          </label>
+          <div class="admin-form-actions">
+            <button class="btn btn-primary" id="btnSaveListing" type="submit">儲存資料</button>
+            <button class="btn btn-ghost" id="btnCancelListing" type="button">取消</button>
+          </div>
+        </form>
+      </dialog>
+
+      <div class="admin-table-controls" id="tableControls" hidden>
+        <label class="admin-listing-field">
+          <span class="admin-listing-field__label">排序欄位</span>
+          <select id="tableSort"></select>
+        </label>
+        <label class="admin-listing-field">
+          <span class="admin-listing-field__label">排序方向</span>
+          <select id="tableDirection"><option value="asc">升序</option><option value="desc">降序</option></select>
+        </label>
+        <label class="admin-listing-field">
+          <span class="admin-listing-field__label">篩選欄位</span>
+          <select id="tableFilterField"></select>
+        </label>
+        <label class="admin-listing-field" id="tableFilterText">
+          <span class="admin-listing-field__label">搜尋文字</span>
+          <input id="tableSearch" type="search">
+        </label>
+        <label class="admin-listing-field" id="tableFilterChoice" hidden>
+          <span class="admin-listing-field__label">篩選值</span>
+          <select id="tableFilterValue"></select>
+        </label>
+      </div>
+
+      <div class="admin-state" id="dataState" hidden>
+        <p id="dataMessage" role="status"></p>
+        <div class="admin-state-actions">
+          <button class="btn" id="btnDataRetry" type="button" hidden>重新載入</button>
+        </div>
+      </div>
+      <div class="admin-table-wrap" id="tableWrap" role="region"
+           aria-labelledby="adminTitle" tabindex="0" hidden>
+        <table class="admin-table">
           <thead id="adminHead"></thead>
-          <tbody id="adminBody">
-            <tr><td class="admin-empty">載入中…</td></tr>
-          </tbody>
+          <tbody id="adminBody"></tbody>
         </table>
       </div>
     </section>
-
   </div>
 </main>
 
-<div data-include="footer"></div>
-
-<script src="assets/js/site.js"></script>
-
-<!-- ============================================================
-     Admin 資料層 — Firebase Auth（Google 登入）+ Firestore 讀取
-     ------------------------------------------------------------
-     真正的把關一律以 Firestore Rules 為準：
-       - 只有白名單管理者（見 firestore.rules 的 isAdmin()）能 read
-         donations 集合，非白名單帳號會收到 permission-denied。
-     下方前端也存了一份白名單，但那只是「即時提示」用途，
-     不具安全性作用（前端陣列可被任意繞過）。
-     ============================================================ -->
-<script type="module">
+<script>
+  window.addEventListener("error", event => {
+    if (event.target.id === "adminModule") {
+      document.getElementById("authStatus").textContent = "無法載入登入服務，請重新整理頁面。";
+    }
+  }, true);
+</script>
+<script type="module" id="adminModule">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, collection, query, orderBy, getDocs }
+  import { initializeAppCheck, ReCaptchaV3Provider }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
+  import {
+    getFirestore, collection, query, orderBy, getDocsFromServer, doc, writeBatch,
+    runTransaction, serverTimestamp
+  }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-  // 共用 Firebase 設定（placeholder 值，實際安全性由 Firestore Rules + App Check 負責）
+  // 共用 Firebase 設定；資料權限由 Firestore Rules 把關。
   import { firebaseConfig } from "./assets/js/firebase-config.js";
+  import { catalogChoiceSeparator, catalogDefinitions, splitCatalogChoices } from "./assets/js/catalog-schema.js";
+  import { parseCatalogCsv, serializeCsv } from "./assets/js/catalog-csv.js";
 
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
 
-  /* ╔══════════════════════════════════════════════╗
-     ║  App Check（防機器人／垃圾請求）                            ║
-     ║  取得 reCAPTCHA v3 site key 後，解除下方註解即可啟用。      ║
-     ║  取得 site key 的步驟見專案根目錄的 FIREBASE_SETUP.md。     ║
-     ╚══════════════════════════════════════════════╝ */
-import { initializeAppCheck, ReCaptchaV3Provider }
-  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
-initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider("6LcXU18tAAAAAG50yNTaHpCQlwnF8hZXJl1VydWr"),
-  isTokenAutoRefreshEnabled: true
-});
-
-  // 前端白名單：僅供「即時提示」，與 firestore.rules 一致。
-  // ⚠️ 這不是安全防線，真正的把關在 Firestore Rules。
-  const ADMIN_EMAILS = [
-    "einhakkore@gmail.com",
-    "s949391@gmail.com"
-  ];
-
-  const NO_PERMISSION_MSG = "此帳號沒有檢視權限，請聯繫管理者。";
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider("6LcXU18tAAAAAG50yNTaHpCQlwnF8hZXJl1VydWr"),
+    isTokenAutoRefreshEnabled: true
+  });
 
   // ============================================================
-  //  表單來源設定（donations / volunteers / contacts）
   //  每個來源定義：Firestore 集合名、標題、CSV 檔名前綴、欄位。
   //  欄位 fmt 可選（金額、時間格式化）；cls 用於套用既有欄位樣式。
   // ============================================================
@@ -149,7 +199,7 @@ initializeAppCheck(app, {
     donations: {
       title: "奉獻紀錄",
       csv:   "donations",
-      empty: "目前沒有奉獻紀錄。",
+      empty: "尚未收到奉獻紀錄。",
       columns: [
         { key: "name",      label: "姓名" },
         { key: "date",      label: "轉帳日期" },
@@ -163,7 +213,7 @@ initializeAppCheck(app, {
     volunteers: {
       title: "志工報名",
       csv:   "volunteers",
-      empty: "目前沒有志工報名紀錄。",
+      empty: "尚未收到志工報名。",
       columns: [
         { key: "name",      label: "姓名" },
         { key: "email",     label: "Email" },
@@ -176,7 +226,7 @@ initializeAppCheck(app, {
     contacts: {
       title: "聯絡訊息",
       csv:   "contacts",
-      empty: "目前沒有聯絡訊息。",
+      empty: "尚未收到聯絡表單。",
       columns: [
         { key: "name",      label: "姓名" },
         { key: "email",     label: "Email" },
@@ -185,10 +235,31 @@ initializeAppCheck(app, {
         { key: "createdAt", label: "送出時間", fmt: fmtTime, time: true },
       ],
     },
+    resources: {
+      title: catalogDefinitions.resources.title,
+      csv: "resources",
+      empty: "尚無資源。你可以新增資料或匯入 CSV。",
+      catalog: true,
+      publicCollection: catalogDefinitions.resources.publicCollection,
+      columns: catalogDefinitions.resources.fields,
+    },
+    housing: {
+      title: catalogDefinitions.housing.title,
+      csv: "housing",
+      empty: "尚無房源。你可以新增資料或匯入 CSV。",
+      catalog: true,
+      publicCollection: catalogDefinitions.housing.publicCollection,
+      columns: catalogDefinitions.housing.fields,
+    },
   };
 
   // ---- DOM ----
-  const $loginView = document.getElementById("loginView");
+  const $authView = document.getElementById("authView");
+  const $authStatus = document.getElementById("authStatus");
+  const $authAccount = document.getElementById("authAccount");
+  const $loginButton = document.getElementById("btnGoogleLogin");
+  const $authRetry = document.getElementById("btnAuthRetry");
+  const $authLogout = document.getElementById("btnAuthLogout");
   const $panelView = document.getElementById("panelView");
   const $loginErr  = document.getElementById("loginErr");
   const $notice    = document.getElementById("adminNotice");
@@ -197,45 +268,236 @@ initializeAppCheck(app, {
   const $count     = document.getElementById("rowCount");
   const $user      = document.getElementById("currentUser");
   const $title     = document.getElementById("adminTitle");
-  const $source    = document.getElementById("sourceSelect");
+  const $menu = document.getElementById("btnMenu");
+  const $nav = document.getElementById("adminNav");
+  const $state = document.getElementById("dataState");
+  const $message = document.getElementById("dataMessage");
+  const $retry = document.getElementById("btnDataRetry");
+  const $table = document.getElementById("tableWrap");
+  const $export = document.getElementById("btnExport");
+  const $newListing = document.getElementById("btnNewListing");
+  const $listingForm = document.getElementById("listingForm");
+  const $listingDialog = document.getElementById("listingDialog");
+  const $listingNotice = document.getElementById("listingNotice");
+  const $listingFields = document.getElementById("listingFields");
+  const $listingFormTitle = document.getElementById("listingFormTitle");
+  const $listingPublished = document.getElementById("listingPublished");
+  const $saveListing = document.getElementById("btnSaveListing");
+  const $cancelListing = document.getElementById("btnCancelListing");
+  const $importButton = document.getElementById("btnImport");
+  const $importFile = document.getElementById("csvImportFile");
+  const $optionsPanel = document.getElementById("catalogOptions");
+  const $optionsForm = document.getElementById("catalogOptionsForm");
+  const $optionControls = document.getElementById("catalogOptionsControls");
+  const $optionField = document.getElementById("catalogOptionField");
+  const $optionMode = document.getElementById("catalogOptionMode");
+  const $optionAdd = document.getElementById("catalogOptionAdd");
+  const $optionValue = document.getElementById("catalogOptionValue");
+  const $optionList = document.getElementById("catalogOptionList");
+  const $optionsStatus = document.getElementById("catalogOptionsStatus");
+  const $tableControls = document.getElementById("tableControls");
+  const $tableSort = document.getElementById("tableSort");
+  const $tableDirection = document.getElementById("tableDirection");
+  const $filterField = document.getElementById("tableFilterField");
+  const $filterText = document.getElementById("tableFilterText");
+  const $filterChoice = document.getElementById("tableFilterChoice");
+  const $filterValue = document.getElementById("tableFilterValue");
+  const $search = document.getElementById("tableSearch");
+  const tableCollator = new Intl.Collator("zh-TW", { numeric: true, sensitivity: "base" });
 
-  let currentSource = $source.value || "donations";
-  let currentUser   = null;
-  let rows          = [];
+  function readRoute() {
+    const [key, branch] = location.hash.slice(1).split("/");
+    const source = Object.hasOwn(SOURCES, key) ? key : "donations";
+    return { source, options: SOURCES[source].catalog === true && branch === "options" };
+  }
 
-  document.getElementById("btnGoogleLogin")
-    .addEventListener("click", async () => {
-      $loginErr.textContent = "";
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-      } catch (err) {
-        console.warn("Google 登入失敗", err);
-        $loginErr.textContent = "登入失敗，請再試一次。";
+  let { source: currentSource, options: optionsRoute } = readRoute();
+  let currentUser = null;
+  let workspaceOpen = false;
+  let loadVersion = 0;
+  let rows = [];
+  let editingId = null;
+  let fieldSettings = new Map();
+  let tableReady = false;
+
+  function showAuthStatus(message, { canLogin = false, canRetry = false } = {}) {
+    $authView.hidden = false;
+    $panelView.hidden = true;
+    $authStatus.textContent = message;
+    $authAccount.textContent = currentUser?.email || "";
+    $authAccount.hidden = !$authAccount.textContent;
+    $loginButton.textContent = currentUser ? "切換 Google 帳號" : "使用 Google 登入";
+    $loginButton.hidden = !canLogin;
+    $authRetry.hidden = !canRetry;
+    $authLogout.hidden = !currentUser;
+  }
+
+  function setLoginError(message = "") {
+    $loginErr.textContent = message;
+    $loginErr.hidden = !message;
+  }
+
+  $loginButton.addEventListener("click", async () => {
+    setLoginError();
+    $loginButton.disabled = true;
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      console.warn("Google 登入失敗", err);
+      if (err.code === "auth/unauthorized-domain") {
+        setLoginError(`請在 Firebase Authentication 的授權網域加入 ${location.hostname}，再試一次。`);
+      } else if (err.code === "auth/popup-blocked") {
+        setLoginError("瀏覽器阻擋了登入視窗。請允許彈出式視窗後再試。");
+      } else if (err.code !== "auth/popup-closed-by-user") {
+        setLoginError("Google 登入失敗，請再試一次。");
       }
-    });
-
-  document.getElementById("btnLogout")
-    .addEventListener("click", () => signOut(auth));
-
-  // 切換表單來源 → 重新載入對應集合
-  $source.addEventListener("change", () => {
-    currentSource = $source.value;
-    if (currentUser) loadData();
+    } finally {
+      $loginButton.disabled = false;
+    }
   });
 
-  // ---- 依登入狀態切換視圖 ----
-  onAuthStateChanged(auth, (user) => {
+  async function logout() {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.warn("登出失敗", err);
+      if (workspaceOpen) showNotice("登出失敗，請再試一次。");
+      else setLoginError("登出失敗，請再試一次。");
+    }
+  }
+
+  document.getElementById("btnLogout").addEventListener("click", logout);
+  $authLogout.addEventListener("click", logout);
+  $authRetry.addEventListener("click", () => loadData());
+  $retry.addEventListener("click", () => loadData());
+
+  $menu.addEventListener("click", () => {
+    $menu.setAttribute("aria-expanded", String($menu.getAttribute("aria-expanded") === "false"));
+  });
+
+  $nav.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    $menu.setAttribute("aria-expanded", "false");
+    if (link.hash === location.hash) $title.focus();
+  });
+
+  window.addEventListener("hashchange", () => {
+    const { source, options } = readRoute();
+    if (source === currentSource && options === optionsRoute) return;
+    currentSource = source;
+    optionsRoute = options;
+    $tableSort.value = "";
+    $tableDirection.value = "asc";
+    $filterField.value = "";
+    $filterValue.value = "";
+    $search.value = "";
+    $menu.setAttribute("aria-expanded", "false");
+    if (currentUser) loadData();
+    if (workspaceOpen) $title.focus();
+  });
+
+  $newListing.addEventListener("click", () => openListingForm());
+  $filterField.addEventListener("change", () => {
+    $search.value = "";
+    syncFilter();
+    $filterValue.value = "";
+    render();
+  });
+  for (const control of [$tableSort, $tableDirection, $filterValue]) {
+    control.addEventListener("change", render);
+  }
+  $search.addEventListener("input", render);
+  $optionField.addEventListener("change", () => {
+    $optionValue.value = "";
+    showOptionsStatus();
+    renderOptions();
+  });
+  $optionMode.addEventListener("change", () => {
+    const mode = $optionMode.value;
+    updateOptions(settings => ({ ...settings, mode }));
+  });
+  $optionsForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const value = $optionValue.value.trim();
+    if (!value || $optionMode.value !== "choice") {
+      showOptionsStatus("請輸入選項名稱。");
+      return;
+    }
+    const field = cfg().columns.find(column => column.key === $optionField.value);
+    if (field.multiple && catalogChoiceSeparator.test(value)) {
+      showOptionsStatus("複選項目的名稱不可含逗號或頓號。");
+      return;
+    }
+    updateOptions(settings => {
+      if (settings.mode !== "choice") throw new Error("此欄位目前使用文字輸入，請切換成下拉選單。");
+      if (settings.choices.includes(value)) throw new Error("這個選項已存在。");
+      if (settings.choices.length >= 200) throw new Error("每個欄位最多可設定 200 個選項。");
+      return { ...settings, choices: [...settings.choices, value] };
+    }, { clearInput: true });
+  });
+  $optionList.addEventListener("click", event => {
+    const button = event.target.closest("button[data-option]");
+    if (!button) return;
+    const value = button.dataset.option;
+    updateOptions(settings => ({
+      ...settings,
+      choices: settings.choices.filter(option => option !== value),
+    }));
+  });
+  $importButton.addEventListener("click", () => $importFile.click());
+  $importFile.addEventListener("change", async () => {
+    const file = $importFile.files[0];
+    if (file) await importCatalogCsv(file);
+    $importFile.value = "";
+  });
+  $cancelListing.addEventListener("click", closeListingForm);
+  $listingDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    if (!$saveListing.disabled) closeListingForm();
+  });
+
+  $listingForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    await saveListing();
+  });
+  $listingFields.addEventListener("change", event => {
+    const picker = event.target.closest(".admin-multi-choice");
+    if (picker) picker.querySelector("summary").textContent =
+      multiChoiceSummary(picker.querySelectorAll("input:checked").length);
+  });
+
+  $body.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button || !cfg().catalog) return;
+    const row = rows.find(item => item.id === button.dataset.id);
+    if (!row) return;
+    if (button.dataset.action === "edit") {
+      openListingForm(row);
+    } else if (button.dataset.action === "delete") {
+      await removeListing(row);
+    }
+  });
+
+  onAuthStateChanged(auth, user => {
+    loadVersion++;
+    currentUser = user;
+    workspaceOpen = false;
+    $panelView.hidden = true;
+    rows = [];
+    closeListingForm();
+    closeOptionsPanel();
+    setLoginError();
+    $menu.setAttribute("aria-expanded", "false");
     if (user) {
-      currentUser = user;
-      $loginView.hidden = true;
-      $panelView.hidden = false;
-      $user.textContent = user.email || "";
+      $user.textContent = user.email || "Google 帳號";
       loadData();
     } else {
-      currentUser = null;
-      $panelView.hidden = true;
-      $loginView.hidden = false;
-      rows = [];
+      $user.textContent = "";
+      showAuthStatus("請以獲授權的 Google 帳號登入。", { canLogin: true });
     }
   });
 
@@ -249,74 +511,518 @@ initializeAppCheck(app, {
   }
 
   function cfg() { return SOURCES[currentSource]; }
-  function colCount() { return cfg().columns.length; }
+
+  function getFieldSettings(field, stored) {
+    if (field.multiple && stored?.mode === "text") {
+      return { mode: "choice", choices: stored.choices.length ? stored.choices : field.choices };
+    }
+    return stored ?? { mode: field.type === "choice" ? "choice" : "text", choices: field.choices ?? [] };
+  }
+
+  function catalogColumns() {
+    return cfg().columns.map(field => {
+      if (!field.configurable) return field;
+      const settings = getFieldSettings(field, fieldSettings.get(field.key));
+      return { ...field, type: settings.mode, choices: settings.choices };
+    });
+  }
+
+  function showOptionsStatus(message = "") {
+    $optionsStatus.textContent = message;
+    $optionsStatus.hidden = !message;
+  }
+
+  function closeOptionsPanel() {
+    $optionsPanel.hidden = true;
+    $optionsForm.reset();
+    showOptionsStatus();
+  }
+
+  function renderOptions() {
+    const field = cfg().columns.find(column => column.key === $optionField.value);
+    const { mode, choices } = getFieldSettings(field, fieldSettings.get(field.key));
+    $optionMode.value = mode;
+    $optionMode.disabled = field.multiple === true;
+    $optionAdd.hidden = mode !== "choice";
+    $optionList.hidden = mode !== "choice";
+    $optionList.innerHTML = choices.length ? choices.map(option =>
+      `<li><span>${esc(option)}</span><button class="btn btn-ghost" type="button" data-option="${esc(option)}" aria-label="移除 ${esc(option)}">移除</button></li>`
+    ).join("") : "<li>尚未設定選項。</li>";
+  }
+
+  async function updateOptions(change, { clearInput = false } = {}) {
+    if ($optionControls.disabled) return;
+    const field = cfg().columns.find(column => column.key === $optionField.value);
+    const version = loadVersion;
+    const fieldRef = doc(db, "catalogOptions", currentSource, "fields", field.key);
+    $optionControls.disabled = true;
+    showOptionsStatus("儲存中…");
+    try {
+      const settings = await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(fieldRef);
+        const next = change(getFieldSettings(field, snapshot.data()));
+        transaction.set(fieldRef, next);
+        return next;
+      });
+      if (version !== loadVersion) return;
+      fieldSettings.set(field.key, settings);
+      if (clearInput) $optionValue.value = "";
+      showOptionsStatus("已儲存。");
+    } catch (err) {
+      if (version !== loadVersion) return;
+      showOptionsStatus(err.code ? "無法儲存選項，請稍後再試。" : err.message);
+    } finally {
+      if (version === loadVersion) {
+        $optionControls.disabled = false;
+        renderOptions();
+      }
+    }
+  }
 
   function renderHead() {
-    $title.textContent = cfg().title;
+    const title = optionsRoute ? `${cfg().title}／下拉選項` : cfg().title;
+    $title.textContent = title;
+    document.title = `${title} · 隱哈歌利管理後台`;
+    for (const link of $nav.querySelectorAll("a")) {
+      if (link.hash.slice(1) === (optionsRoute ? `${currentSource}/options` : currentSource)) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
     $head.innerHTML =
-      "<tr>" + cfg().columns.map(c => `<th>${esc(c.label)}</th>`).join("") + "</tr>";
+      "<tr>" + cfg().columns.map(c => `<th scope="col">${esc(c.label)}</th>`).join("") +
+      (cfg().catalog ? '<th scope="col">發布狀態</th><th scope="col">操作</th>' : "") + "</tr>";
   }
-  function bodyMessage(msg) {
-    $body.innerHTML =
-      `<tr><td colspan="${colCount()}" class="admin-empty">${esc(msg)}</td></tr>`;
+  function showDataState(message, { canRetry = false } = {}) {
+    $table.hidden = true;
+    $state.hidden = false;
+    $message.textContent = message;
+    $retry.hidden = !canRetry;
   }
 
   async function loadData() {
+    if (!currentUser) return;
+    const version = ++loadVersion;
+    const source = currentSource;
+    tableReady = false;
     hideNotice();
     renderHead();
-    bodyMessage("載入中…");
-    $count.textContent = "0";
+    closeListingForm();
+    closeOptionsPanel();
+    fieldSettings = new Map();
     rows = [];
+    $body.replaceChildren();
+    $count.hidden = true;
+    $newListing.hidden = true;
+    $importButton.hidden = true;
+    $tableControls.hidden = true;
+    $export.hidden = true;
+    showDataState("正在載入資料…");
+    if (!workspaceOpen) showAuthStatus("正在確認管理權限…");
 
-    // 前端即時提示：非白名單帳號先給友善訊息（真正把關仍在 Rules）
-    if (!ADMIN_EMAILS.includes(currentUser.email)) {
-      showNotice(NO_PERMISSION_MSG);
-      bodyMessage(NO_PERMISSION_MSG);
-      return;
-    }
-
-    const source = currentSource;
     try {
-      const snap = await getDocs(
-        query(collection(db, source), orderBy("createdAt", "desc"))
-      );
-      // 使用者可能在載入期間又切換來源；只採用仍相符的結果
-      if (source !== currentSource) return;
-      rows = snap.docs.map(d => {
+      const [snap, options] = await Promise.all([
+        optionsRoute ? null : getDocsFromServer(query(collection(db, source), orderBy("createdAt", "desc"))),
+        cfg().catalog ? getDocsFromServer(collection(db, "catalogOptions", source, "fields")) : null,
+      ]);
+      if (version !== loadVersion) return;
+      if (options) {
+        fieldSettings = new Map(options.docs.map(setting => [setting.id, setting.data()]));
+        const fields = cfg().columns.filter(field => field.configurable);
+        $optionField.innerHTML = fields.map(field =>
+          `<option value="${field.key}">${esc(field.label)}</option>`
+        ).join("");
+        $optionControls.disabled = false;
+        renderOptions();
+      }
+      rows = (snap?.docs ?? []).map(d => {
         const x = d.data();
         const row = {};
+        row.id = d.id;
+        if (cfg().catalog) {
+          row.data = x;
+          row.published = x.published === true;
+        }
         cfg().columns.forEach(c => {
           if (c.time) row[c.key] = x[c.key]?.toDate?.() || null;
           else        row[c.key] = (x[c.key] != null) ? x[c.key] : "";
         });
         return row;
       });
+      workspaceOpen = true;
+      $authView.hidden = true;
+      $panelView.hidden = false;
+      if (optionsRoute) {
+        $state.hidden = true;
+        $optionsPanel.hidden = false;
+        return;
+      }
+      initTableControls();
+      tableReady = true;
       render();
     } catch (err) {
-      if (source !== currentSource) return;
+      if (version !== loadVersion) return;
       console.warn(`讀取 ${source} 失敗`, err);
-      if (err && err.code === "permission-denied") {
-        showNotice(NO_PERMISSION_MSG);
-        bodyMessage(NO_PERMISSION_MSG);
+      const permissionDenied = err.code === "permission-denied";
+      if (workspaceOpen) {
+        showDataState(permissionDenied ? "此帳號沒有這個管理頁面的檢視權限。" :
+          "無法讀取資料，請重新載入。", { canRetry: true });
       } else {
-        showNotice("讀取資料時發生錯誤，請稍後再試。");
-        bodyMessage("讀取失敗。");
+        showAuthStatus(permissionDenied ?
+          "此帳號沒有檢視權限。請切換至管理員帳號，或聯繫管理者確認權限。" :
+          "無法確認管理權限，請重新檢查。", { canLogin: true, canRetry: true });
       }
     }
   }
 
+  function tableColumns() {
+    return cfg().catalog
+      ? [...catalogColumns(), { key: "published", label: "發布狀態", type: "choice" }]
+      : cfg().columns;
+  }
+
+  function tableText(row, field) {
+    if (field.key === "published") return row.published ? "已發布" : "未發布";
+    return field.time ? fmtTime(row[field.key]) : String(row[field.key] ?? "");
+  }
+
+  function initTableControls() {
+    const options = tableColumns().map(field =>
+      `<option value="${field.key}">${esc(field.label)}</option>`
+    ).join("");
+    const sort = $tableSort.value;
+    const filter = $filterField.value;
+    $tableSort.innerHTML = '<option value="">預設順序</option>' + options;
+    $filterField.innerHTML = '<option value="">所有欄位</option>' + options;
+    $tableSort.value = sort;
+    $filterField.value = filter;
+    syncFilter();
+  }
+
+  function syncFilter() {
+    const field = tableColumns().find(column => column.key === $filterField.value);
+    const choice = field?.type === "choice";
+    $filterChoice.hidden = !choice;
+    $filterText.hidden = choice;
+    if (!choice) return;
+
+    const selected = $filterValue.value;
+    const values = new Set(rows.flatMap(row => {
+      const value = tableText(row, field);
+      return field.multiple && value ? splitCatalogChoices(value) : [value];
+    }));
+    $filterValue.innerHTML = '<option value="">全部</option>' +
+      [...values].sort(tableCollator.compare).map(value =>
+        `<option value="${esc(JSON.stringify(value))}">${esc(value || "空白")}</option>`
+      ).join("");
+    $filterValue.value = [...$filterValue.options].some(option => option.value === selected) ? selected : "";
+  }
+
+  function visibleRows() {
+    const columns = tableColumns();
+    const field = columns.find(column => column.key === $filterField.value);
+    const search = $search.value.trim().toLocaleLowerCase("zh-TW");
+    const selected = $filterValue.value ? JSON.parse($filterValue.value) : null;
+    const result = rows.filter(row => {
+      if (field?.type === "choice") {
+        if (selected === null) return true;
+        const value = tableText(row, field);
+        const options = field.multiple && value ? splitCatalogChoices(value) : [value];
+        return options.includes(selected);
+      }
+      return !search || (field ? [field] : columns).some(column =>
+        tableText(row, column).toLocaleLowerCase("zh-TW").includes(search));
+    });
+    const sort = columns.find(column => column.key === $tableSort.value);
+    if (!sort) return result;
+    const direction = $tableDirection.value === "desc" ? -1 : 1;
+    return result.sort((a, b) => {
+      const left = a[sort.key];
+      const right = b[sort.key];
+      if (left == null || left === "") return right == null || right === "" ? 0 : 1;
+      if (right == null || right === "") return -1;
+      const comparison = sort.time || (typeof left === "number" && typeof right === "number")
+        ? left - right
+        : tableCollator.compare(tableText(a, sort), tableText(b, sort));
+      return direction * comparison;
+    });
+  }
+
   function render() {
-    $count.textContent = rows.length;
+    if (!tableReady || optionsRoute) return;
+    const displayed = visibleRows();
+    $count.textContent = displayed.length === rows.length
+      ? `共 ${rows.length} 筆` : `顯示 ${displayed.length}／${rows.length} 筆`;
+    $count.hidden = false;
+    $newListing.hidden = !cfg().catalog;
+    $importButton.hidden = !cfg().catalog;
+    $export.hidden = rows.length === 0 && !cfg().catalog;
+    $tableControls.hidden = rows.length === 0;
+    $export.textContent = rows.length ? "匯出 CSV" : "下載 CSV 範本";
     if (rows.length === 0) {
-      bodyMessage(cfg().empty);
+      showDataState(cfg().empty);
+      return;
+    }
+    if (displayed.length === 0) {
+      $body.replaceChildren();
+      showDataState("找不到符合篩選條件的資料。");
+      return;
+    }
+    $state.hidden = true;
+    $table.hidden = false;
+    if (cfg().catalog) {
+      renderCatalog(displayed);
       return;
     }
     const cols = cfg().columns;
-    $body.innerHTML = rows.map(r => "<tr>" + cols.map(c => {
+    $body.innerHTML = displayed.map(r => "<tr>" + cols.map(c => {
       const val = c.fmt ? c.fmt(r[c.key]) : esc(r[c.key]);
       const cls = c.cls ? ` class="${c.cls}"` : "";
       return `<td data-label="${esc(c.label)}"${cls}>${val}</td>`;
     }).join("") + "</tr>").join("");
+  }
+
+  function renderCatalog(displayed) {
+    const cols = cfg().columns;
+    $body.innerHTML = displayed.map(row => "<tr>" +
+      cols.map(c => {
+        const cls = c.cls ? ` class="${c.cls}"` : "";
+        return `<td data-label="${esc(c.label)}"${cls}>${esc(row[c.key])}</td>`;
+      }).join("") +
+      `<td data-label="發布狀態">${row.published ? "已發布" : "未發布"}</td>` +
+      `<td class="admin-row-actions" data-label="操作">` +
+        `<button class="btn btn-ghost" type="button" data-action="edit" data-id="${esc(row.id)}">編輯</button>` +
+        `<button class="btn btn-ghost admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}">刪除</button>` +
+      `</td></tr>`
+    ).join("");
+  }
+
+  function openListingForm(row = null) {
+    if (!cfg().catalog) return;
+    editingId = row?.id || null;
+    const publicFields = new Set(row?.data?.publicFields || []);
+    $listingFormTitle.textContent = editingId ? "編輯資料" : "新增資料";
+    $listingFields.innerHTML = catalogColumns().map((field, index) => {
+      const id = `listing-field-${index}`;
+      const value = row?.data?.[field.key] ?? "";
+      const required = field.key === catalogDefinitions[currentSource].titleField ? " required" : "";
+      return `<div class="admin-listing-field">
+        ${field.multiple
+          ? `<span class="admin-listing-field__label" id="${id}-label">${esc(field.label)}</span>`
+          : `<label class="admin-listing-field__label" for="${id}">${esc(field.label)}</label>`}
+        ${listingControl(field, id, value, value, required)}
+        <label class="admin-public-field"><input type="checkbox" name="publicField" value="${esc(field.key)}"${publicFields.has(field.key) ? " checked" : ""}>公開此欄位</label>
+      </div>`;
+    }).join("");
+    $listingPublished.checked = row?.data?.published === true;
+    showListingNotice();
+    $listingDialog.showModal();
+    $listingFields.querySelector("input, select, textarea")?.focus();
+    hideNotice();
+  }
+
+  function listingControl(field, id, value, savedValue, required = "") {
+    if (field.type === "textarea") {
+      return `<textarea id="${id}" name="${field.key}" maxlength="999" rows="3"${required}>${esc(value)}</textarea>`;
+    }
+    if (field.type === "choice") {
+      if (field.multiple) {
+        const selected = splitCatalogChoices(value);
+        const choices = [...new Set([...field.choices, ...splitCatalogChoices(savedValue)])];
+        return `<details class="admin-multi-choice">
+          <summary aria-labelledby="${id}-label ${id}-summary" id="${id}-summary">${multiChoiceSummary(selected.length)}</summary>
+          <div id="${id}" role="group" aria-labelledby="${id}-label">
+            ${choices.map(option => `<label><input type="checkbox" name="${field.key}" value="${esc(option)}"${selected.includes(option) ? " checked" : ""}>
+              ${esc(option)}${field.choices.includes(option) ? "" : "（原有值）"}</label>`).join("") || "尚未設定選項。"}
+          </div>
+        </details>`;
+      }
+      const legacy = savedValue && !field.choices.includes(savedValue)
+        ? `<option value="${esc(savedValue)}"${value === savedValue ? " selected" : ""}>${esc(savedValue)}（原有值）</option>`
+        : "";
+      const options = field.choices.map(option =>
+        `<option value="${esc(option)}"${value === option ? " selected" : ""}>${esc(option)}</option>`
+      ).join("");
+      return `<select id="${id}" name="${field.key}"><option value="">請選擇</option>${legacy}${options}</select>`;
+    }
+    return `<input id="${id}" name="${field.key}" type="text" maxlength="999" value="${esc(value)}"${required}>`;
+  }
+
+  function multiChoiceSummary(count) {
+    return count ? `已選 ${count} 項` : "請選擇（可複選）";
+  }
+
+  function showListingNotice(message = "") {
+    $listingNotice.textContent = message;
+    $listingNotice.hidden = !message;
+  }
+
+  function closeListingForm() {
+    editingId = null;
+    if ($listingDialog.open) $listingDialog.close();
+    $listingForm.reset();
+    $listingFields.replaceChildren();
+  }
+
+  async function saveListing() {
+    if ($saveListing.disabled || !$listingDialog.open) return;
+    const source = currentSource;
+    const sourceConfig = cfg();
+    const user = currentUser;
+    const publicFields = [...$listingFields.querySelectorAll('input[name="publicField"]:checked')]
+      .map(input => input.value);
+    if ($listingPublished.checked && publicFields.length === 0) {
+      showListingNotice("發布前請至少勾選一個要公開的欄位。");
+      return;
+    }
+    if ($listingPublished.checked &&
+        !publicFields.includes(catalogDefinitions[source].titleField)) {
+      showListingNotice("發布時也請勾選單位名稱或住宿單位，作為前台資料標題。");
+      return;
+    }
+
+    const formData = new FormData($listingForm);
+    const values = {};
+    for (const field of sourceConfig.columns) {
+      const value = field.multiple
+        ? formData.getAll(field.key).join("、") : formData.get(field.key).trim();
+      if (value.length > 999) {
+        showListingNotice(`「${field.label}」不可超過 999 字。`);
+        return;
+      }
+      values[field.key] = value;
+    }
+    const id = editingId;
+    const record = {
+      ...values,
+      published: $listingPublished.checked,
+      publicFields,
+      createdAt: rows.find(row => row.id === id)?.data?.createdAt || serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    const recordRef = id
+      ? doc(db, source, id)
+      : doc(collection(db, source));
+    const publicRef = doc(db, sourceConfig.publicCollection, recordRef.id);
+    const batch = writeBatch(db);
+    batch.set(recordRef, record);
+    if (record.published) {
+      const publicRecord = {};
+      publicFields.forEach(key => { publicRecord[key] = values[key]; });
+      batch.set(publicRef, publicRecord);
+    } else {
+      batch.delete(publicRef);
+    }
+
+    $saveListing.disabled = true;
+    $cancelListing.disabled = true;
+    showListingNotice();
+    try {
+      await batch.commit();
+      if (currentSource === source && currentUser === user) await loadData();
+    } catch (err) {
+      if (currentSource !== source || currentUser !== user) return;
+      console.warn(`儲存 ${source} 資料失敗`, err);
+      showListingNotice("儲存失敗，請確認 Firestore 規則已更新並發布後再試。");
+    } finally {
+      $saveListing.disabled = false;
+      $cancelListing.disabled = false;
+    }
+  }
+
+  async function importCatalogCsv(file) {
+    const source = currentSource;
+    const sourceConfig = cfg();
+    let completed = 0;
+    $importButton.disabled = true;
+    const existingRows = rows;
+    const user = currentUser;
+    const columns = catalogColumns();
+    try {
+      const records = parseCatalogCsv(
+        await file.text(),
+        columns,
+        catalogDefinitions[source],
+        new Map(existingRows.map(row => [row.id, row.data]))
+      );
+      if (currentSource !== source || currentUser !== user) return;
+      if (records.length === 0) {
+        showNotice("CSV 檔案沒有可匯入的資料列。");
+        return;
+      }
+
+      const existingIds = new Set(existingRows.map(row => row.id));
+      const updateCount = records.filter(record => record.id && existingIds.has(record.id)).length;
+      const createCount = records.length - updateCount;
+      const confirmed = confirm(
+        `即將匯入 ${records.length} 筆資料：新增 ${createCount} 筆、更新 ${updateCount} 筆（依 CSV 的 __id 配對）。是否繼續？`
+      );
+      if (!confirmed || currentUser !== user) return;
+
+      hideNotice();
+      for (let offset = 0; offset < records.length; offset += 250) {
+        if (currentUser !== user) return;
+        const batch = writeBatch(db);
+        records.slice(offset, offset + 250).forEach(item => {
+          const recordRef = item.id
+            ? doc(db, source, item.id)
+            : doc(collection(db, source));
+          const existing = existingRows.find(row => row.id === item.id);
+          const record = {
+            ...item.values,
+            published: item.published,
+            publicFields: item.publicFields,
+            createdAt: existing?.data?.createdAt || serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          batch.set(recordRef, record);
+
+          const publicRef = doc(db, sourceConfig.publicCollection, recordRef.id);
+          if (item.published) {
+            const publicRecord = {};
+            item.publicFields.forEach(key => { publicRecord[key] = item.values[key]; });
+            batch.set(publicRef, publicRecord);
+          } else {
+            batch.delete(publicRef);
+          }
+        });
+        await batch.commit();
+        completed += Math.min(250, records.length - offset);
+      }
+
+      if (currentSource === source && currentUser === user) {
+        await loadData();
+        if (currentSource === source && currentUser === user) {
+          showNotice(`匯入完成，共處理 ${completed} 筆資料。`);
+        }
+      }
+    } catch (err) {
+      console.warn(`匯入 ${source} CSV 失敗`, err);
+      const message = err instanceof Error
+        ? err.message
+        : "請確認 Firestore 規則並稍後再試。";
+      if (currentSource !== source || currentUser !== user) return;
+      showNotice(completed
+        ? `匯入中斷，已完成 ${completed} 筆；${message}`
+        : `匯入失敗：${message}`);
+    } finally {
+      $importButton.disabled = false;
+    }
+  }
+
+  async function removeListing(row) {
+    if (!confirm("確定要刪除此筆資料？此操作無法復原。")) return;
+    const source = currentSource;
+    const user = currentUser;
+    const batch = writeBatch(db);
+    batch.delete(doc(db, source, row.id));
+    batch.delete(doc(db, cfg().publicCollection, row.id));
+    try {
+      await batch.commit();
+      if (currentSource === source && currentUser === user) await loadData();
+    } catch (err) {
+      if (currentSource !== source || currentUser !== user) return;
+      console.warn(`刪除 ${source} 資料失敗`, err);
+      showNotice("刪除失敗，請確認 Firestore 規則已更新並發布後再試。");
+    }
   }
 
   function esc(s) {
@@ -327,6 +1033,10 @@ initializeAppCheck(app, {
 
   // ---- 匯出 CSV（純前端 Blob；含 UTF-8 BOM 避免 Excel 中文亂碼）----
   document.getElementById("btnExport").addEventListener("click", () => {
+    if (cfg().catalog) {
+      exportCatalogCsv();
+      return;
+    }
     if (rows.length === 0) return;
     const cols = cfg().columns;
     const headers = cols.map(c => c.label);
@@ -346,6 +1056,31 @@ initializeAppCheck(app, {
     a.remove();
     URL.revokeObjectURL(url);
   });
+
+  function exportCatalogCsv() {
+    const columns = cfg().columns;
+    const headers = ["__id", "__published", "__publicFields", ...columns.map(field => field.label)];
+    const records = rows.map(row => [
+      row.id,
+      row.published ? "true" : "false",
+      JSON.stringify(row.data.publicFields || []),
+      ...columns.map(field => row[field.key]),
+    ]);
+    downloadCsv(headers, records, cfg().csv);
+  }
+
+  function downloadCsv(headers, records, prefix) {
+    const csv = serializeCsv([headers, ...records]);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `einhakkore-${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   function csvCell(v) {
     const s = String(v ?? "");

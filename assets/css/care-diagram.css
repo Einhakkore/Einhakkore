@@ -1,0 +1,107 @@
+.care-network {
+  position: relative;
+  padding: clamp(88px, 10vw, 144px) clamp(20px, 5vw, 64px);
+  color: var(--surface-fg);
+}
+
+.care-network__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.care-network__heading {
+  max-width: 680px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+.care-network__heading h2 {
+  margin: 16px 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-5xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-cjk);
+  line-height: var(--lh-title);
+}
+
+.care-network__visual {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.care-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.care-diagram text {
+  fill: var(--navy-900);
+  font-family: var(--font-zh);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.care-diagram__area,
+.care-diagram__separators {
+  stroke: var(--navy-900);
+  stroke-width: 1.6;
+}
+
+.care-diagram__area { fill: var(--care-fill); }
+
+.care-diagram__network { --care-fill: #a1aeb5; --care-hover: #aebdc4; }
+.care-diagram__sector { --care-fill: #cbd7db; --care-hover: #b5c7d0; }
+.care-diagram__sending { --care-fill: #e7e8e3; --care-hover: #d2dad7; }
+.care-diagram__self,
+.care-diagram__mutual { --care-fill: #e0e3e2; --care-hover: #cbd5d3; }
+.care-diagram__god { --care-fill: #cbd1d1; --care-hover: #b5c4c5; }
+
+.care-diagram__sector .care-diagram__area,
+.care-diagram__self .care-diagram__area,
+.care-diagram__mutual .care-diagram__area {
+  stroke: none;
+}
+
+.care-diagram__separators {
+  fill: none;
+  pointer-events: none;
+}
+
+.care-diagram__separators--dashed { stroke-dasharray: 5 5; }
+
+.care-diagram .care-diagram__network-subtitle,
+.care-diagram .care-diagram__support {
+  fill: #343e44;
+}
+
+.care-diagram .care-diagram__network-title,
+.care-diagram__heading,
+.care-diagram__god-label {
+  font-weight: var(--fw-semibold);
+}
+
+.care-diagram .care-diagram__network-title { font-size: 42px; }
+.care-diagram__network-subtitle { font-size: 22px; }
+.care-diagram__heading { font-size: 27px; }
+.care-diagram__sector-label { font-size: 22px; font-weight: var(--fw-medium); }
+.care-diagram__support { font-size: 17px; }
+.care-diagram__god-label { font-size: 19px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .care-diagram__area { transition: fill 160ms ease; }
+  .care-diagram__choice:hover .care-diagram__area { fill: var(--care-hover); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .care-diagram__area { transition: none; }
+}
+
+@media (max-width: 560px) {
+  .care-network { padding: 80px 8px; }
+  .care-network__heading { margin: 0 12px 32px; }
+  .care-network__heading h2 { font-size: var(--fs-4xl); }
+  .care-diagram__support { font-size: 20px; }
+}

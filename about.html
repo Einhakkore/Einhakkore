@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <!-- 「泉」的形狀素材層：背景色場 / 線條轉場 / 遮罩圖 -->
   <link rel="stylesheet" href="assets/css/flow.css">
+  <link rel="stylesheet" href="assets/css/care-diagram.css">
 
   <script type="application/ld+json">
   {
@@ -789,6 +790,8 @@
     /* CTA 跟著右欄靠左，不再孤零零地置中在整個區塊底下 */
     .host-copy .net-actions {
       justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 8px 24px;
       margin-top: 28px;
     }
 
@@ -1354,6 +1357,114 @@
   <!-- 轉場：流 —— 水面等高線 -->
   <div data-flow-divider="contour"></div>
 
+  <!-- ============================ CARE NETWORK · 關顧網絡 ============================ -->
+  <section class="care-network" id="care-network" data-surface="dark" data-flow-palette="#16273A | #22394A | rgba(92,205,194,.16) | 50% 50%">
+    <div class="care-network__inner">
+      <header class="care-network__heading">
+        <h2>關顧的同心網絡</h2>
+      </header>
+
+      <div class="care-network__visual">
+        <svg class="care-diagram" viewBox="0 0 760 760" role="img" aria-labelledby="care-diagram-title care-diagram-desc">
+          <title id="care-diagram-title">隱哈歌利關顧網絡圖</title>
+          <desc id="care-diagram-desc">神的關顧、自我關顧、彼此關顧、差派者關顧、專業關顧、網絡關顧。專業關顧包括生理與醫療照顧、團隊建立與人際關係照顧、行政財務與行程安排、諮商與心理照顧、危機與突發應變照顧、家庭與子女教育照顧、後勤與職涯發展、財務與醫療保險。</desc>
+
+          <g class="care-diagram__choice care-diagram__network">
+            <path class="care-diagram__area" fill-rule="evenodd" d="M 380 8 A 372 372 0 1 1 380 752 A 372 372 0 1 1 380 8 Z M 380 107 A 273 273 0 1 1 380 653 A 273 273 0 1 1 380 107 Z"/>
+            <text class="care-diagram__network-title" x="380" y="64" aria-hidden="true">網絡關顧</text>
+            <text class="care-diagram__network-subtitle" x="380" y="92" aria-hidden="true">催化・顧問協助・連結資源</text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 380.00 107.00 A 273 273 0 0 1 573.04 186.96 L 514.35 245.65 A 190 190 0 0 0 380.00 190.00 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(468.02 167.51) rotate(22.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">生理</tspan><tspan x="0" y=".88em">醫療照顧</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 573.04 186.96 A 273 273 0 0 1 653.00 380.00 L 570.00 380.00 A 190 190 0 0 0 514.35 245.65 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(592.49 291.98) rotate(67.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">團隊建立</tspan><tspan x="0" y=".88em">人際關係照顧</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 653.00 380.00 A 273 273 0 0 1 573.04 573.04 L 514.35 514.35 A 190 190 0 0 0 570.00 380.00 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(592.49 468.02) rotate(-67.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">行政財務</tspan><tspan x="0" y=".88em">行程安排</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 573.04 573.04 A 273 273 0 0 1 380.00 653.00 L 380.00 570.00 A 190 190 0 0 0 514.35 514.35 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(468.02 592.49) rotate(-22.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">諮商</tspan><tspan x="0" y=".88em">心理照顧</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 380.00 653.00 A 273 273 0 0 1 186.96 573.04 L 245.65 514.35 A 190 190 0 0 0 380.00 570.00 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(291.98 592.49) rotate(22.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">危機</tspan><tspan x="0" y=".88em">突發應變照顧</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 186.96 573.04 A 273 273 0 0 1 107.00 380.00 L 190.00 380.00 A 190 190 0 0 0 245.65 514.35 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(167.51 468.02) rotate(67.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">家庭</tspan><tspan x="0" y=".88em">子女教育照顧</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 107.00 380.00 A 273 273 0 0 1 186.96 186.96 L 245.65 245.65 A 190 190 0 0 0 190.00 380.00 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(167.51 291.98) rotate(-67.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">後勤</tspan><tspan x="0" y=".88em">職涯發展</tspan>
+            </text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__sector">
+            <path class="care-diagram__area" d="M 186.96 186.96 A 273 273 0 0 1 380.00 107.00 L 380.00 190.00 A 190 190 0 0 0 245.65 245.65 Z"/>
+            <text class="care-diagram__sector-label" transform="translate(291.98 167.51) rotate(-22.5)" aria-hidden="true">
+              <tspan x="0" y="-.22em">財務</tspan><tspan x="0" y=".88em">醫療保險</tspan>
+            </text>
+          </g>
+
+          <path class="care-diagram__separators" aria-hidden="true"
+                d="M 380 107 V 117 M 380 154 V 190 M 573.04 186.96 L 514.35 245.65
+                   M 653 380 H 570 M 573.04 573.04 L 514.35 514.35 M 380 653 V 570
+                   M 186.96 573.04 L 245.65 514.35 M 107 380 H 190 M 186.96 186.96 L 245.65 245.65"/>
+          <text class="care-diagram__heading" x="380" y="145" aria-hidden="true">專業關顧</text>
+
+          <g class="care-diagram__choice care-diagram__sending">
+            <path class="care-diagram__area" fill-rule="evenodd" d="M 380 190 A 190 190 0 1 1 380 570 A 190 190 0 1 1 380 190 Z M 380 262 A 118 118 0 1 1 380 498 A 118 118 0 1 1 380 262 Z"/>
+            <text class="care-diagram__heading" x="380" y="235" aria-hidden="true">差派者關顧</text>
+            <text class="care-diagram__support" transform="translate(231 380) rotate(-90)" aria-hidden="true">從差派源頭</text>
+            <text class="care-diagram__support" transform="translate(529 380) rotate(90)" aria-hidden="true">所有宣教人員</text>
+          </g>
+
+          <g class="care-diagram__choice care-diagram__self">
+            <path class="care-diagram__area" d="M 262 380 A 118 118 0 0 1 498 380 L 432 380 A 52 52 0 0 0 328 380 Z"/>
+            <text class="care-diagram__heading" x="380" y="310" aria-hidden="true">自我關顧</text>
+          </g>
+          <g class="care-diagram__choice care-diagram__mutual">
+            <path class="care-diagram__area" d="M 498 380 A 118 118 0 0 1 262 380 L 328 380 A 52 52 0 0 0 432 380 Z"/>
+            <text class="care-diagram__heading" x="380" y="457" aria-hidden="true">彼此關顧</text>
+            <text class="care-diagram__support" x="380" y="479" aria-hidden="true">跨文化與本地宣教士</text>
+          </g>
+          <circle class="care-diagram__separators" cx="380" cy="380" r="118" aria-hidden="true"/>
+          <path class="care-diagram__separators care-diagram__separators--dashed"
+                d="M 262 380 H 328 M 432 380 H 498" aria-hidden="true"/>
+          <g class="care-diagram__choice care-diagram__god">
+            <circle class="care-diagram__area" cx="380" cy="380" r="52"/>
+            <text class="care-diagram__god-label" x="380" y="387" aria-hidden="true">神的關顧</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
   <!-- ============================ TEAM & NETWORK · 我們的團隊 ============================ -->
   <section class="section section-team" id="team" data-scene="team" data-surface="dark" data-flow-palette="#294354 | #1A2E40 | rgba(92,205,194,.18) | 88% 60%">
     <div class="wrap">
@@ -1536,6 +1647,7 @@
                 <p class="host-copy__desc"><span class="kw">願意開放家中空房、</span><br class="br-desktop"><span class="kw">以家庭的方式短期接待</span><span class="kw">宣教士與其家人。</span></p>
               </div>
               <div class="net-actions">
+                <a class="net-link" href="housing.html">查看更多資源 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
                 <a class="net-link" href="serve.html">我可以提供資源 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
               </div>
             </div>

@@ -5,3 +5,7 @@
 #     git show 611a858:assets/fonts/ShiweiSiJiChun-$f.woff2 > assets/fonts/_src/ShiweiSiJiChun-$f.woff2
 #   done
 assets/fonts/_src/
+
+# 匯入後台的原始資料，包含非公開欄位。
+/MissionBnB 房源清單 - 工作表1.csv
+/【UMOT】資源地圖名單（隱哈留檔） - 資源名單.csv

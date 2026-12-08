@@ -85,6 +85,10 @@
     });
 
     select.addEventListener('change', () => syncTo(select.value));
+    if (new URLSearchParams(window.location.search).get('topic') === 'hosting') {
+      select.value = '提供住宿';
+      syncTo(select.value);
+    }
   }
 
   /* ---------- Header 的捲動狀態與明暗 ----------
@@ -173,22 +177,43 @@
     // ---------- Mobile menu ----------
     const menuBtn = document.getElementById("menuToggle");
     const nav = document.getElementById("nav");
+    const participationMenu = document.getElementById("participationMenu");
+    const participationBtn = participationMenu?.querySelector("summary");
     if (menuBtn && nav) {
-      menuBtn.addEventListener("click", () => nav.classList.toggle("open"));
-      // 浮卡式的選單不再是滿版，點到外面應該要收起來
+      function setNavOpen(open) {
+        nav.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "關閉選單" : "開啟選單");
+        if (!open && participationMenu) participationMenu.open = false;
+      }
+
+      menuBtn.addEventListener("click", () => setNavOpen(!nav.classList.contains("open")));
       document.addEventListener("click", (e) => {
-        if (!nav.classList.contains("open")) return;
-        if (nav.contains(e.target) || menuBtn.contains(e.target)) return;
-        nav.classList.remove("open");
+        if (!nav.contains(e.target) && !menuBtn.contains(e.target)) setNavOpen(false);
       });
       nav.addEventListener("click", (e) => {
-        if (e.target.closest("a")) nav.classList.remove("open");
+        const link = e.target.closest("a");
+        if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (nav.classList.contains("open")) menuBtn.focus();
+        else if (participationMenu?.contains(link)) participationBtn.focus();
+        setNavOpen(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (participationMenu?.open) {
+          participationMenu.open = false;
+          participationBtn.focus();
+        } else if (nav.classList.contains("open")) {
+          setNavOpen(false);
+          menuBtn.focus();
+        }
       });
     }
 
     // ---------- Highlight current page ----------
     const currentPage = document.body.getAttribute("data-page");
     if (currentPage) {
+      participationBtn?.classList.toggle("active", ["serve", "resources", "housing"].includes(currentPage));
       document.querySelectorAll(".nav a[data-page]").forEach(a => {
         if (a.getAttribute("data-page") === currentPage) {
           a.classList.add("active");

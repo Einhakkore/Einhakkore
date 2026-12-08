@@ -23,6 +23,8 @@
 ├── about.html              # 起源與異象
 ├── serve.html              # 參與我們
 ├── give.html               # 奉獻支持
+├── resources.html          # 公開資源媒合目錄（Firestore 即時資料）
+├── housing.html            # 公開宣教住宿目錄（Firestore 即時資料）
 ├── contact.html            # 聯絡我們
 ├── terms.html              # 服務條款 / 隱私權政策
 ├── admin.html              # 表單後台（robots noindex）
@@ -34,6 +36,8 @@
 │   ├── js/site.js          # partial loader + 進場動畫 + 點擊複製 + 表單
 │   ├── js/flow.js          # Flow 的行為層（線稿描繪、換色、視差）
 │   ├── js/firebase-config.js
+│   ├── js/catalog-schema.js # 資源／房源欄位定義
+│   ├── js/catalog.js       # 公開目錄 Firestore 讀取
 │   ├── fonts/              # 子集化後的 woff2
 │   ├── img/                # logo 與照片（webp）
 │   └── partials/           # 共用區塊
@@ -104,7 +108,9 @@ node tools/contrast-audit.js
 都寫入 Firestore，由各頁底部的 Firebase module 直接處理送出、App Check 驗證、
 honeypot 檢查與狀態訊息；帶 `data-backend` 的表單 `site.js` 不會攔截。
 
-設定步驟（Firestore 規則、Google 登入、App Check）見 **`FIREBASE_SETUP.md`**。
+設定步驟（Firestore 規則、Google 登入、App Check、目錄首次上線）見
+**`FIREBASE_SETUP.md`**。資源與房源資料發布後即由 Firestore 更新前台，
+不需要為每筆資料重新部署網站。
 
 訂閱代禱信因平台限制不在站內收單，直接外連 <https://enhakkore.substack.com/>。
 

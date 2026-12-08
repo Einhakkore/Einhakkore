@@ -13,10 +13,12 @@ rules_version = '2';
 //  直接貼到 Firebase Console → Firestore → 規則）即可，
 //  不必更動其他任何邏輯。
 //
-//  ── 三個集合 ──
+//  ── 表單集合 ──
 //  donations  奉獻紀錄
 //  contacts   聯絡表單
 //  volunteers 志工／技能媒合意願表
+//  resources / housing 為僅限管理者的資源與房源完整資料；
+//  publicResources / publicHousing 僅存放已發布且勾選公開的欄位。
 // ============================================================
 
 service cloud.firestore {
@@ -104,6 +106,102 @@ service cloud.firestore {
         (!('createdAt' in data) || data.createdAt is timestamp);
     }
 
+    function isValidResource() {
+      let data = request.resource.data;
+      return
+        data.keys().hasOnly([
+          'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+          'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website',
+          'notes', 'published', 'publicFields', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+          'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website',
+          'notes', 'published', 'publicFields', 'createdAt', 'updatedAt'
+        ]) &&
+        data.cooperationStatus is string && data.cooperationStatus.size() < 1000 &&
+        data.name is string && data.name.size() > 0 && data.name.size() < 1000 &&
+        data.location is string && data.location.size() < 1000 &&
+        data.type is string && data.type.size() < 1000 &&
+        data.resourceProvided is string && data.resourceProvided.size() < 1000 &&
+        data.contactPerson is string && data.contactPerson.size() < 1000 &&
+        data.email is string && data.email.size() < 1000 &&
+        data.line is string && data.line.size() < 1000 &&
+        data.phone is string && data.phone.size() < 1000 &&
+        data.contactResult is string && data.contactResult.size() < 1000 &&
+        data.website is string && data.website.size() < 1000 &&
+        data.notes is string && data.notes.size() < 1000 &&
+        data.published is bool &&
+        data.publicFields is list && data.publicFields.size() <= 12 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidHousing() {
+      let data = request.resource.data;
+      return
+        data.keys().hasOnly([
+          'unitName', 'status', 'contactPerson', 'region', 'fee',
+          'privateEntrance', 'cooking', 'roomType', 'notes',
+          'published', 'publicFields', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'unitName', 'status', 'contactPerson', 'region', 'fee',
+          'privateEntrance', 'cooking', 'roomType', 'notes',
+          'published', 'publicFields', 'createdAt', 'updatedAt'
+        ]) &&
+        data.unitName is string && data.unitName.size() > 0 && data.unitName.size() < 1000 &&
+        data.status is string && data.status.size() < 1000 &&
+        data.contactPerson is string && data.contactPerson.size() < 1000 &&
+        data.region is string && data.region.size() < 1000 &&
+        data.fee is string && data.fee.size() < 1000 &&
+        data.privateEntrance is string && data.privateEntrance.size() < 1000 &&
+        data.cooking is string && data.cooking.size() < 1000 &&
+        data.roomType is string && data.roomType.size() < 1000 &&
+        data.notes is string && data.notes.size() < 1000 &&
+        data.published is bool &&
+        data.publicFields is list && data.publicFields.size() <= 9 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicResource() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+          'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website', 'notes'
+        ]) &&
+        data.keys().size() > 0 &&
+        (!('cooperationStatus' in data) || (data.cooperationStatus is string && data.cooperationStatus.size() < 1000)) &&
+        (!('name' in data) || (data.name is string && data.name.size() < 1000)) &&
+        (!('location' in data) || (data.location is string && data.location.size() < 1000)) &&
+        (!('type' in data) || (data.type is string && data.type.size() < 1000)) &&
+        (!('resourceProvided' in data) || (data.resourceProvided is string && data.resourceProvided.size() < 1000)) &&
+        (!('contactPerson' in data) || (data.contactPerson is string && data.contactPerson.size() < 1000)) &&
+        (!('email' in data) || (data.email is string && data.email.size() < 1000)) &&
+        (!('line' in data) || (data.line is string && data.line.size() < 1000)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() < 1000)) &&
+        (!('contactResult' in data) || (data.contactResult is string && data.contactResult.size() < 1000)) &&
+        (!('website' in data) || (data.website is string && data.website.size() < 1000)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() < 1000));
+    }
+
+    function isValidPublicHousing() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'unitName', 'status', 'contactPerson', 'region', 'fee',
+          'privateEntrance', 'cooking', 'roomType', 'notes'
+        ]) &&
+        data.keys().size() > 0 &&
+        (!('unitName' in data) || (data.unitName is string && data.unitName.size() < 1000)) &&
+        (!('status' in data) || (data.status is string && data.status.size() < 1000)) &&
+        (!('contactPerson' in data) || (data.contactPerson is string && data.contactPerson.size() < 1000)) &&
+        (!('region' in data) || (data.region is string && data.region.size() < 1000)) &&
+        (!('fee' in data) || (data.fee is string && data.fee.size() < 1000)) &&
+        (!('privateEntrance' in data) || (data.privateEntrance is string && data.privateEntrance.size() < 1000)) &&
+        (!('cooking' in data) || (data.cooking is string && data.cooking.size() < 1000)) &&
+        (!('roomType' in data) || (data.roomType is string && data.roomType.size() < 1000)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() < 1000));
+    }
+
     // --------------------------------------------------------
     // donations 集合
     //   create ── 開放任何人（含未登入訪客）新增，但必須通過欄位驗證。
@@ -135,6 +233,48 @@ service cloud.firestore {
       allow create: if isValidVolunteer();
       allow read:   if isAdmin();
       allow update, delete: if false;
+    }
+
+    // 完整資源／房源資料只供管理者讀寫。
+    match /resources/{resourceId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidResource();
+      allow delete: if isAdmin();
+    }
+
+    match /housing/{housingId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidHousing();
+      allow delete: if isAdmin();
+    }
+
+    match /catalogOptions/{catalog}/fields/{field} {
+      allow read: if isAdmin() && catalog in ['resources', 'housing'];
+      allow create, update: if isAdmin() &&
+        ((catalog == 'resources' && field in [
+          'cooperationStatus', 'location', 'type', 'resourceProvided', 'contactResult'
+        ]) || (catalog == 'housing' && field in [
+          'status', 'region', 'fee', 'privateEntrance', 'cooking', 'roomType'
+        ])) &&
+        request.resource.data.keys().hasOnly(['mode', 'choices']) &&
+        request.resource.data.mode in ['text', 'choice'] &&
+        (field != 'roomType' || request.resource.data.mode == 'choice') &&
+        request.resource.data.choices is list &&
+        request.resource.data.choices.size() <= 200 &&
+        request.resource.data.choices.toSet().size() == request.resource.data.choices.size();
+    }
+
+    // 公開集合只存前台勾選的欄位；訪客唯讀，管理者負責同步與移除。
+    match /publicResources/{resourceId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPublicResource();
+      allow delete: if isAdmin();
+    }
+
+    match /publicHousing/{housingId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidPublicHousing();
+      allow delete: if isAdmin();
     }
 
     // --------------------------------------------------------
