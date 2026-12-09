@@ -112,7 +112,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
           'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website',
-          'notes', 'published', 'publicFields', 'createdAt', 'updatedAt'
+          'notes', 'published', 'publicFields', 'createdAt', 'updatedAt', 'customFields'
         ]) &&
         data.keys().hasAll([
           'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
@@ -133,6 +133,7 @@ service cloud.firestore {
         data.notes is string && data.notes.size() < 1000 &&
         data.published is bool &&
         data.publicFields is list && data.publicFields.size() <= 12 &&
+        (!('customFields' in data) || data.customFields is map) &&
         data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
@@ -248,12 +249,31 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function isCustomResourceField(field) {
+      return field.matches('custom_[a-zA-Z0-9]{20}');
+    }
+
+    match /resourceFields/{field} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() &&
+        (isCustomResourceField(field) || field in [
+          'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+          'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website', 'notes'
+        ]) &&
+        request.resource.data.keys().hasOnly(['label', 'width', 'removed']) &&
+        request.resource.data.label is string &&
+        request.resource.data.label.size() > 0 && request.resource.data.label.size() <= 80 &&
+        request.resource.data.width in ['small', 'medium', 'large'] &&
+        request.resource.data.removed is bool &&
+        (field != 'name' || request.resource.data.removed == false);
+    }
+
     match /catalogOptions/{catalog}/fields/{field} {
       allow read: if isAdmin() && catalog in ['resources', 'housing'];
       allow create, update: if isAdmin() &&
-        ((catalog == 'resources' && field in [
+        ((catalog == 'resources' && (isCustomResourceField(field) || field in [
           'cooperationStatus', 'location', 'type', 'resourceProvided', 'contactResult'
-        ]) || (catalog == 'housing' && field in [
+        ])) || (catalog == 'housing' && field in [
           'status', 'region', 'fee', 'privateEntrance', 'cooking', 'roomType'
         ])) &&
         request.resource.data.keys().hasOnly(['mode', 'choices']) &&
