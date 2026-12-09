@@ -143,7 +143,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'unitName', 'status', 'contactPerson', 'region', 'fee',
           'privateEntrance', 'cooking', 'roomType', 'notes',
-          'published', 'publicFields', 'createdAt', 'updatedAt'
+          'published', 'publicFields', 'createdAt', 'updatedAt', 'customFields'
         ]) &&
         data.keys().hasAll([
           'unitName', 'status', 'contactPerson', 'region', 'fee',
@@ -161,6 +161,7 @@ service cloud.firestore {
         data.notes is string && data.notes.size() < 1000 &&
         data.published is bool &&
         data.publicFields is list && data.publicFields.size() <= 9 &&
+        (!('customFields' in data) || data.customFields is map) &&
         data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
@@ -249,35 +250,56 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    function isCustomResourceField(field) {
+    function isCustomCatalogField(field) {
       return field.matches('custom_[a-zA-Z0-9]{20}');
+    }
+
+    function isValidCatalogField() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['label', 'width', 'removed']) &&
+        data.label is string && data.label.size() > 0 && data.label.size() <= 80 &&
+        data.width in ['small', 'medium', 'large'] && data.removed is bool;
+    }
+
+    function isValidColumnOrder() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['order']) &&
+        data.order is list && data.order.toSet().size() == data.order.size();
     }
 
     match /resourceFields/{field} {
       allow read: if isAdmin();
       allow create, update: if isAdmin() &&
-        (isCustomResourceField(field) || field in [
-          'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
-          'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website', 'notes'
-        ]) &&
-        request.resource.data.keys().hasOnly(['label', 'width', 'removed']) &&
-        request.resource.data.label is string &&
-        request.resource.data.label.size() > 0 && request.resource.data.label.size() <= 80 &&
-        request.resource.data.width in ['small', 'medium', 'large'] &&
-        request.resource.data.removed is bool &&
-        (field != 'name' || request.resource.data.removed == false);
+        ((field == 'columnOrder' && isValidColumnOrder()) ||
+          ((isCustomCatalogField(field) || field in [
+            'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+            'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website', 'notes'
+          ]) && isValidCatalogField() && (field != 'name' || request.resource.data.removed == false)));
+    }
+
+    match /housingFields/{field} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() &&
+        ((field == 'columnOrder' && isValidColumnOrder()) ||
+          ((isCustomCatalogField(field) || field in [
+            'unitName', 'status', 'contactPerson', 'region', 'fee',
+            'privateEntrance', 'cooking', 'roomType', 'notes'
+          ]) && isValidCatalogField() && (field != 'unitName' || request.resource.data.removed == false)));
     }
 
     match /catalogOptions/{catalog}/fields/{field} {
       allow read: if isAdmin() && catalog in ['resources', 'housing'];
       allow create, update: if isAdmin() &&
-        ((catalog == 'resources' && (isCustomResourceField(field) || field in [
-          'cooperationStatus', 'location', 'type', 'resourceProvided', 'contactResult'
-        ])) || (catalog == 'housing' && field in [
-          'status', 'region', 'fee', 'privateEntrance', 'cooking', 'roomType'
-        ])) &&
-        request.resource.data.keys().hasOnly(['mode', 'choices']) &&
+        ((catalog in ['resources', 'housing'] && isCustomCatalogField(field)) ||
+          (catalog == 'resources' && field in [
+            'cooperationStatus', 'location', 'type', 'resourceProvided', 'contactResult'
+          ]) || (catalog == 'housing' && field in [
+            'status', 'region', 'fee', 'privateEntrance', 'cooking', 'roomType'
+          ])) &&
+        request.resource.data.keys().hasOnly(['mode', 'choices', 'multiple']) &&
         request.resource.data.mode in ['text', 'choice'] &&
+        (!('multiple' in request.resource.data) ||
+          (request.resource.data.multiple is bool && request.resource.data.mode == 'choice')) &&
         (field != 'roomType' || request.resource.data.mode == 'choice') &&
         request.resource.data.choices is list &&
         request.resource.data.choices.size() <= 200 &&

@@ -41,7 +41,7 @@
           <a href="#resources">資源管理</a>
           <a class="admin-subnav" href="#resources/options">資源欄位管理</a>
           <a href="#housing">房源管理</a>
-          <a class="admin-subnav" href="#housing/options">房源下拉選項</a>
+          <a class="admin-subnav" href="#housing/options">房源欄位管理</a>
         </nav>
         <div class="admin-sidebar-account">
           <span id="currentUser" class="admin-account"></span>
@@ -73,7 +73,7 @@
         <div class="admin-schema-actions">
           <button class="btn btn-primary" type="button" id="btnNewResourceField">＋ 新增欄位</button>
         </div>
-        <ul class="admin-schema-list" id="resourceFieldList" aria-label="資源欄位"></ul>
+        <ul class="admin-schema-list" id="resourceFieldList" aria-label="表格欄位"></ul>
       </section>
 
       <dialog class="admin-listing-dialog" id="resourceFieldDialog" aria-labelledby="resourceFieldTitle">
@@ -89,6 +89,23 @@
               <label><input type="radio" name="width" value="medium" checked> 中 <span>208 px</span></label>
               <label><input type="radio" name="width" value="large"> 大 <span>320 px</span></label>
             </fieldset>
+            <div class="admin-listing-field" id="fieldTypeControl">
+              <label for="fieldMode">欄位類型</label>
+              <select id="fieldMode">
+                <option value="text">文字</option>
+                <option value="choice">單選</option>
+                <option value="multi">多選</option>
+              </select>
+            </div>
+            <div class="admin-listing-field" id="fieldChoices" hidden>
+              <label for="fieldChoiceInput">選項</label>
+              <div class="admin-chips" id="fieldChoiceList"></div>
+              <div class="admin-choice-add">
+                <input id="fieldChoiceInput" maxlength="999" placeholder="輸入選項名稱">
+                <button class="btn" type="button" id="btnAddFieldChoice">新增</button>
+              </div>
+              <p class="admin-schema-meta">移除選項會保留資料列中的原有值。</p>
+            </div>
             <div class="admin-schema-preview">
               <table class="admin-table">
                 <caption>欄位預覽</caption>
@@ -103,41 +120,6 @@
           </fieldset>
           <p id="resourceFieldStatus" role="status" hidden></p>
         </form>
-      </dialog>
-
-      <section class="admin-listing-form" id="catalogOptions" aria-labelledby="adminTitle" hidden>
-        <div class="admin-listing-form__heading">
-          <p>移除選項後，已使用該選項的資料會保留原值。</p>
-        </div>
-        <form id="catalogOptionsForm">
-          <fieldset class="admin-listing-fields" id="catalogOptionsControls">
-            <div class="admin-listing-field">
-              <label class="admin-listing-field__label" for="catalogOptionField">欄位</label>
-              <select id="catalogOptionField"></select>
-            </div>
-            <div class="admin-listing-field">
-              <label class="admin-listing-field__label" for="catalogOptionMode">輸入方式</label>
-              <select id="catalogOptionMode">
-                <option value="text">文字</option>
-                <option value="choice">下拉選單</option>
-              </select>
-            </div>
-            <div class="admin-listing-field" id="catalogOptionAdd" hidden>
-              <label class="admin-listing-field__label" for="catalogOptionValue">新增選項</label>
-              <input id="catalogOptionValue" type="text" maxlength="999">
-              <button class="btn" type="submit">新增選項</button>
-            </div>
-            <ul class="admin-option-list" id="catalogOptionList" aria-label="已儲存的選項"></ul>
-          </fieldset>
-        </form>
-        <p id="catalogOptionsStatus" role="status" hidden></p>
-      </section>
-
-      <dialog class="admin-listing-dialog" id="catalogOptionsDialog" aria-labelledby="catalogOptionsTitle">
-        <header class="admin-options-dialog-heading">
-          <h2 id="catalogOptionsTitle"></h2>
-          <button class="btn btn-ghost" id="btnCloseOptions" type="button">關閉</button>
-        </header>
       </dialog>
 
       <dialog class="admin-listing-dialog" id="listingDialog" aria-labelledby="listingFormTitle">
@@ -350,18 +332,15 @@
   const $resourceFieldPreviewName = document.getElementById("resourceFieldPreviewName");
   const $resourceFieldPreviewSample = document.getElementById("resourceFieldPreviewSample");
   const $resourceFieldStatus = document.getElementById("resourceFieldStatus");
-  const $optionsPanel = document.getElementById("catalogOptions");
-  const $optionsDialog = document.getElementById("catalogOptionsDialog");
-  const $optionsTitle = document.getElementById("catalogOptionsTitle");
-  const $closeOptions = document.getElementById("btnCloseOptions");
-  const $optionsForm = document.getElementById("catalogOptionsForm");
-  const $optionControls = document.getElementById("catalogOptionsControls");
-  const $optionField = document.getElementById("catalogOptionField");
-  const $optionMode = document.getElementById("catalogOptionMode");
-  const $optionAdd = document.getElementById("catalogOptionAdd");
-  const $optionValue = document.getElementById("catalogOptionValue");
-  const $optionList = document.getElementById("catalogOptionList");
-  const $optionsStatus = document.getElementById("catalogOptionsStatus");
+  const $fieldTypeControl = document.getElementById("fieldTypeControl");
+  const $fieldMode = document.getElementById("fieldMode");
+  const $fieldChoices = document.getElementById("fieldChoices");
+  const $fieldChoiceList = document.getElementById("fieldChoiceList");
+  const $fieldChoiceInput = document.getElementById("fieldChoiceInput");
+  let fieldDraft;
+  let columnOrder = [];
+  let draggedFieldKey = "";
+  const savingChipCells = new Set();
   const $tableControls = document.getElementById("tableControls");
   let sortKey = "";
   let sortDirection = "asc";
@@ -385,7 +364,7 @@
   let rows = [];
   let editingId = null;
   let fieldSettings = new Map();
-  let resourceFieldSettings = new Map();
+  let catalogFieldSettings = new Map();
   let tableReady = false;
 
   function showAuthStatus(message, { canLogin = false, canRetry = false, loading = false } = {}) {
@@ -480,14 +459,6 @@
   });
   $filterValue.addEventListener("change", render);
   $head.addEventListener("click", event => {
-    const settings = event.target.closest("button[data-field-settings]");
-    if (settings) {
-      if (focusCellEditor()) return;
-      const field = catalogColumns().find(column => column.key === settings.dataset.fieldSettings);
-      if (currentSource === "resources") openResourceFieldEditor(field);
-      else openOptionEditor(field);
-      return;
-    }
     const button = event.target.closest("button[data-sort]");
     if (!button) return;
     const key = button.dataset.sort;
@@ -514,48 +485,51 @@
   $resourceFieldList.addEventListener("click", event => {
     const button = event.target.closest("button[data-field-action]");
     if (!button) return;
-    const field = resourceColumns(true).find(item => item.key === button.dataset.key);
+    const field = configuredColumns(true).find(item => item.key === button.dataset.key);
     if (button.dataset.fieldAction === "edit") openResourceFieldEditor(field);
-    if (button.dataset.fieldAction === "options") openOptionEditor(field);
+    if (button.dataset.fieldAction === "up") moveCatalogField(field, -1);
+    if (button.dataset.fieldAction === "down") moveCatalogField(field, 1);
     if (button.dataset.fieldAction === "remove") changeResourceFieldVisibility(field, true);
     if (button.dataset.fieldAction === "restore") changeResourceFieldVisibility(field, false);
   });
-  $closeOptions.addEventListener("click", closeOptionsPanel);
-  $optionsDialog.addEventListener("cancel", event => {
+  $resourceFieldList.addEventListener("dragstart", event => {
+    const handle = event.target.closest("[data-drag-field]");
+    if (!handle) return;
+    draggedFieldKey = handle.dataset.dragField;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", draggedFieldKey);
+  });
+  $resourceFieldList.addEventListener("dragover", event => {
+    const target = event.target.closest("[data-drop-field]");
+    if (!draggedFieldKey || !target || target.dataset.dropField === draggedFieldKey) return;
     event.preventDefault();
-    if (!$optionControls.disabled) closeOptionsPanel();
+    event.dataTransfer.dropEffect = "move";
+    $resourceFieldList.querySelector(".is-drop-target")?.classList.remove("is-drop-target");
+    target.classList.add("is-drop-target");
   });
-  $optionField.addEventListener("change", () => {
-    if ($optionsDialog.open) $optionsTitle.textContent = `${$optionField.selectedOptions[0].textContent}選項設定`;
-    $optionValue.value = "";
-    showOptionsStatus();
-    renderOptions();
-  });
-  $optionMode.addEventListener("change", () => {
-    const mode = $optionMode.value;
-    updateOptions(settings => ({ ...settings, mode }));
-  });
-  $optionsForm.addEventListener("submit", event => {
+  $resourceFieldList.addEventListener("drop", event => {
+    const target = event.target.closest("[data-drop-field]");
+    const key = draggedFieldKey;
+    if (!target || !key || target.dataset.dropField === key) return;
     event.preventDefault();
-    const value = $optionValue.value.trim();
-    if (!value || $optionMode.value !== "choice") {
-      showOptionsStatus("請輸入選項名稱。");
-      return;
-    }
-    const field = optionColumns().find(column => column.key === $optionField.value);
-    updateOptions(settings => {
-      if (settings.choices.includes(value)) throw new Error("這個選項已存在。");
-      return addCatalogChoices(field, settings, [value]);
-    }, { clearInput: true });
+    clearFieldDrag();
+    const field = configuredColumns().find(item => item.key === key);
+    if (field) moveCatalogField(field, 0, target.dataset.dropField);
   });
-  $optionList.addEventListener("click", event => {
-    const button = event.target.closest("button[data-option]");
+  $resourceFieldList.addEventListener("dragend", clearFieldDrag);
+  $fieldMode.addEventListener("change", renderFieldChoices);
+  document.getElementById("btnAddFieldChoice").addEventListener("click", addFieldChoice);
+  $fieldChoiceInput.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    addFieldChoice();
+  });
+  $fieldChoiceList.addEventListener("click", event => {
+    const button = event.target.closest("button[data-remove-choice]");
     if (!button) return;
-    const value = button.dataset.option;
-    updateOptions(settings => ({
-      ...settings,
-      choices: settings.choices.filter(option => option !== value),
-    }));
+    fieldDraft.choices = fieldDraft.choices.filter(value => value !== button.dataset.removeChoice);
+    renderFieldChoices();
+    $fieldChoiceInput.focus();
   });
   $importButton.addEventListener("click", () => $importFile.click());
   $importFile.addEventListener("change", async () => {
@@ -574,16 +548,20 @@
     await saveListing();
   });
   $listingFields.addEventListener("change", updateChoiceSummary);
+  $listingFields.addEventListener("click", removePickerChoice);
 
   $body.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
     if (!button || !cfg().catalog) return;
     const row = rows.find(item => item.id === button.dataset.id);
     if (!row) return;
-    if (button.dataset.action === "edit") {
+    if (savingChipCells.has(JSON.stringify([loadVersion, row.id]))) return;
+    if (button.dataset.action === "publication") {
       openListingForm(row);
     } else if (button.dataset.action === "cell") {
       openCellEditor(button, row);
+    } else if (button.dataset.action === "remove-chip") {
+      await removeCellChip(button, row);
     } else if (button.dataset.action === "delete" && !focusCellEditor()) {
       await removeListing(row);
     }
@@ -596,7 +574,6 @@
     $panelView.hidden = true;
     rows = [];
     closeListingForm();
-    closeOptionsPanel();
     $resourceFieldDialog.close();
     setLoginError();
     $menu.setAttribute("aria-expanded", "false");
@@ -627,71 +604,120 @@
     return stored ?? { mode: field.type === "choice" ? "choice" : "text", choices: field.choices ?? [] };
   }
 
-  function resourceColumns(includeRemoved = false) {
-    const builtIn = SOURCES.resources.columns.map(field => ({
+  function catalogFieldCollection(source = currentSource) {
+    return source === "resources" ? "resourceFields" : "housingFields";
+  }
+
+  function orderedFields(fields, order) {
+    const positions = new Map(order.map((key, index) => [key, index]));
+    return [...fields].sort((a, b) => (positions.get(a.key) ?? order.length) -
+      (positions.get(b.key) ?? order.length));
+  }
+
+  function configuredColumns(includeRemoved = false) {
+    const builtIn = cfg().columns.map(field => ({
       ...field,
       width: field.cls ? "large" : "medium",
-      ...resourceFieldSettings.get(field.key),
+      ...catalogFieldSettings.get(field.key),
     }));
-    const custom = [...resourceFieldSettings].filter(([key]) => key.startsWith("custom_"))
+    const custom = [...catalogFieldSettings].filter(([key]) => key.startsWith("custom_"))
       .map(([key, settings]) => ({ key, configurable: true, custom: true, ...settings }));
-    return [...builtIn, ...custom].filter(field => includeRemoved || !field.removed);
+    return orderedFields([...builtIn, ...custom], columnOrder).filter(field => includeRemoved || !field.removed);
   }
 
   function applyFieldOptions(field) {
     if (!field.configurable) return field;
     const settings = getFieldSettings(field, fieldSettings.get(field.key));
-    return { ...field, type: settings.mode, choices: settings.choices };
+    return { ...field, type: settings.mode, choices: settings.choices, multiple: field.multiple || settings.multiple === true };
   }
 
   function catalogColumns() {
-    return (currentSource === "resources" ? resourceColumns() : cfg().columns).map(applyFieldOptions);
-  }
-
-  function optionColumns() {
-    return (currentSource === "resources" ? resourceColumns() : cfg().columns).filter(field => field.configurable);
-  }
-
-  function initOptionFields() {
-    $optionField.innerHTML = optionColumns().map(field =>
-      `<option value="${esc(field.key)}">${esc(field.label)}</option>`
-    ).join("");
-    $optionControls.disabled = false;
-    $closeOptions.disabled = false;
-  }
-
-  function openOptionEditor(field) {
-    $optionField.value = field.key;
-    $optionValue.value = "";
-    showOptionsStatus();
-    renderOptions();
-    $optionsTitle.textContent = `${field.label}選項設定`;
-    $optionsDialog.append($optionsPanel);
-    $optionsPanel.hidden = false;
-    $optionsDialog.showModal();
+    return configuredColumns().map(applyFieldOptions);
   }
 
   function fieldValue(record, field) {
-    return (field.custom ? record?.customFields?.[field.key] : record?.[field.key]) ?? "";
+    return String((field.custom ? record?.customFields?.[field.key] : record?.[field.key]) ?? "");
   }
 
   const fieldWidths = { small: "小", medium: "中", large: "大" };
 
   function renderResourceFields() {
-    const titleField = catalogDefinitions.resources.titleField;
-    $resourceFieldList.innerHTML = resourceColumns(true).map(field => `<li>
-      <div class="admin-schema-field-summary">
-        <strong>${esc(field.label)}</strong>
-        <span class="admin-schema-meta">${fieldWidths[field.width]}${field.removed ? " · 已移除" : ""}</span>
-      </div>
-      <div class="admin-cell-actions">
-        ${field.removed
-          ? `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="restore">恢復</button>`
-          : `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
-            ${field.configurable ? `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="options">選項</button>` : ""}
-            ${field.key !== titleField ? `<button class="btn btn-ghost admin-delete-btn" type="button" data-key="${esc(field.key)}" data-field-action="remove">移除</button>` : ""}`}
-      </div>
-    </li>`).join("");
+    const titleField = catalogDefinitions[currentSource].titleField;
+    const active = configuredColumns();
+    $resourceFieldList.innerHTML = [...active, ...configuredColumns(true).filter(field => field.removed)].map((field, index) => {
+      const { type, multiple } = applyFieldOptions(field);
+      const typeLabel = type === "choice" ? (multiple ? "多選" : "單選") : "文字";
+      return `<li${field.removed ? "" : ` data-drop-field="${esc(field.key)}"`}>
+        <div class="admin-schema-field-summary">
+          ${field.removed ? "" : `<span class="admin-field-drag" draggable="true" data-drag-field="${esc(field.key)}" aria-hidden="true">⋮⋮</span>`}
+          <strong>${esc(field.label)}</strong>
+          <span class="admin-schema-meta">${typeLabel} · ${fieldWidths[field.width]}${field.removed ? " · 已移除" : ""}</span>
+        </div>
+        <div class="admin-cell-actions">
+          ${field.removed
+            ? `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="restore">恢復</button>`
+            : `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="up" aria-label="將${esc(field.label)}往前移"${index === 0 ? " disabled" : ""}>↑</button>
+              <button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="down" aria-label="將${esc(field.label)}往後移"${index === active.length - 1 ? " disabled" : ""}>↓</button>
+              <button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
+              ${field.key !== titleField ? `<button class="btn btn-ghost admin-delete-btn" type="button" data-key="${esc(field.key)}" data-field-action="remove">移除</button>` : ""}`}
+        </div>
+      </li>`;
+    }).join("");
+  }
+
+  function clearFieldDrag() {
+    draggedFieldKey = "";
+    $resourceFieldList.querySelector(".is-drop-target")?.classList.remove("is-drop-target");
+  }
+
+  function moveFieldOrder(fields, order, key, direction, targetKey = "") {
+    const columns = orderedFields(fields, order);
+    const active = columns.filter(field => !field.removed);
+    const index = active.findIndex(field => field.key === key);
+    const target = targetKey ? active.find(field => field.key === targetKey)
+      : active[index + direction];
+    if (index < 0 || !target || target.key === key) return null;
+    const next = columns.map(field => field.key);
+    const from = next.indexOf(key);
+    const to = next.indexOf(target.key);
+    if (targetKey) {
+      next.splice(from, 1);
+      next.splice(to, 0, key);
+    } else {
+      [next[from], next[to]] = [next[to], next[from]];
+    }
+    const known = new Set(next);
+    const reordered = [...next];
+    return order.map(item => known.has(item) ? reordered.shift() : item).concat(reordered);
+  }
+
+  async function moveCatalogField(field, direction, targetKey = "") {
+    const version = loadVersion;
+    const fields = configuredColumns(true);
+    const ref = doc(db, catalogFieldCollection(), "columnOrder");
+    $resourceFieldList.inert = true;
+    try {
+      const next = await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(ref);
+        const order = snapshot.data()?.order ?? [];
+        const updated = moveFieldOrder(fields, order, field.key, direction, targetKey);
+        if (updated) transaction.set(ref, { order: updated });
+        return updated ?? order;
+      });
+      if (version !== loadVersion) return;
+      columnOrder = next;
+      renderResourceFields();
+      const action = targetKey ? "edit" : direction < 0 ? "up" : "down";
+      $resourceFieldList.inert = false;
+      const selector = `button[data-key="${CSS.escape(field.key)}"]`;
+      ($resourceFieldList.querySelector(`${selector}[data-field-action="${action}"]:enabled`) ??
+        $resourceFieldList.querySelector(`${selector}[data-field-action="edit"]`))?.focus();
+      showNotice("欄位順序已儲存。");
+    } catch (err) {
+      if (version === loadVersion) showNotice("欄位順序無法儲存，請稍後再試。");
+    } finally {
+      if (version === loadVersion) $resourceFieldList.inert = false;
+    }
   }
 
   function openResourceFieldEditor(field) {
@@ -701,10 +727,50 @@
     $resourceFieldName.value = field?.label ?? "";
     $resourceFieldForm.elements.width.value = field?.width ?? "medium";
     $resourceFieldControls.disabled = false;
+    const configurable = !field || field.configurable;
+    const options = getFieldSettings(field ?? {}, fieldSettings.get(field?.key));
+    fieldDraft = { configurable, original: options, choices: [...options.choices] };
+    $fieldTypeControl.hidden = !configurable;
+    $fieldMode.disabled = Boolean(field?.multiple);
+    $fieldMode.value = options.mode === "choice" && (field?.multiple || options.multiple) ? "multi" : options.mode;
     $resourceFieldStatus.hidden = true;
-    renderResourceFieldPreview();
+    renderFieldChoices();
     $resourceFieldDialog.showModal();
     $resourceFieldName.focus();
+  }
+
+  function renderFieldChoices() {
+    $fieldChoices.hidden = !fieldDraft.configurable || $fieldMode.value === "text";
+    $fieldChoiceList.innerHTML = fieldDraft.choices.map(value =>
+      choiceChip(value, `<button type="button" data-remove-choice="${esc(value)}" aria-label="移除選項 ${esc(value)}">×</button>`)
+    ).join("");
+    renderResourceFieldPreview();
+  }
+
+  function addFieldChoice() {
+    const value = $fieldChoiceInput.value.trim();
+    if (!value || $fieldChoices.hidden) return true;
+    if (fieldDraft.choices.includes(value)) {
+      showFieldStatus("這個選項已存在。");
+      return false;
+    }
+    try {
+      const settings = { mode: "choice", multiple: $fieldMode.value === "multi", choices: fieldDraft.choices };
+      fieldDraft.choices = addCatalogChoices(settings, [value]).choices;
+      $fieldChoiceInput.value = "";
+      showFieldStatus("");
+      renderFieldChoices();
+      $fieldChoiceInput.focus();
+      return true;
+    } catch (err) {
+      showFieldStatus(err.message);
+      return false;
+    }
+  }
+
+  function showFieldStatus(message) {
+    $resourceFieldStatus.textContent = message;
+    $resourceFieldStatus.hidden = !message;
   }
 
   function renderResourceFieldPreview() {
@@ -712,7 +778,13 @@
     const sample = rows.find(row => row[key])?.[key];
     $resourceFieldPreviewName.textContent = $resourceFieldName.value.trim() || "欄位名稱";
     $resourceFieldPreviewName.dataset.width = $resourceFieldForm.elements.width.value;
-    $resourceFieldPreviewSample.textContent = sample || "範例：提供社區活動資訊，請先聯繫窗口確認時間。";
+    if (fieldDraft.configurable && $fieldMode.value !== "text") {
+      const multiple = $fieldMode.value === "multi";
+      const examples = fieldDraft.choices.slice(0, multiple ? 3 : 1);
+      $resourceFieldPreviewSample.innerHTML = choiceChips({ multiple }, examples.join("、"));
+    } else {
+      $resourceFieldPreviewSample.textContent = sample || "範例：提供社區活動資訊，請先聯繫窗口確認時間。";
+    }
   }
 
   async function saveResourceField(event) {
@@ -724,26 +796,32 @@
       $resourceFieldStatus.hidden = false;
       return;
     }
-    const key = $resourceFieldForm.dataset.key || `custom_${doc(collection(db, "resourceFields")).id}`;
+    if (!addFieldChoice()) return;
+    const key = $resourceFieldForm.dataset.key || `custom_${doc(collection(db, catalogFieldCollection())).id}`;
+    const type = $fieldMode.value;
+    const original = fieldDraft.original;
+    const choices = fieldDraft.choices;
+    const builtInMulti = cfg().columns.some(field => field.key === key && field.multiple);
+    const options = { mode: type === "text" ? "text" : "choice", choices };
+    if (type === "multi" && !builtInMulti) options.multiple = true;
+    if (type === "multi" && choices.some(choice => catalogChoiceSeparator.test(choice))) {
+      showFieldStatus("多選項目名稱不可含逗號或頓號。");
+      return;
+    }
+    const changed = fieldDraft.configurable && !sameFieldOptions(options, original);
     const width = $resourceFieldForm.elements.width.value;
     const version = loadVersion;
     $resourceFieldControls.disabled = true;
     $resourceFieldStatus.hidden = true;
     try {
-      await writeResourceField(key, { label, width, removed: false }, version);
+      await writeResourceField(key, { label, width, removed: false }, version, changed ? { options, original } : null);
       if (version !== loadVersion) return;
       $resourceFieldDialog.close();
-      if (optionsRoute) {
-        const edit = $resourceFieldList.querySelector(`button[data-field-action="edit"][data-key="${CSS.escape(key)}"]`);
-        edit?.focus();
-      } else {
-        $head.querySelector(`button[data-field-settings="${CSS.escape(key)}"]`)?.focus();
-      }
+      $resourceFieldList.querySelector(`button[data-field-action="edit"][data-key="${CSS.escape(key)}"]`)?.focus();
       showNotice("欄位已儲存。");
     } catch (err) {
       if (version !== loadVersion) return;
-      $resourceFieldStatus.textContent = "欄位無法儲存，請確認 Firestore 規則已發布後再試。";
-      $resourceFieldStatus.hidden = false;
+      showFieldStatus(err.code ? "欄位無法儲存，請確認 Firestore 規則已發布後再試。" : err.message);
     } finally {
       if (version === loadVersion) $resourceFieldControls.disabled = false;
     }
@@ -766,99 +844,44 @@
     }
   }
 
-  async function writeResourceField(key, settings, version) {
-    const batch = writeBatch(db);
-    batch.set(doc(db, "resourceFields", key), settings);
-    await batch.commit();
-    if (version !== loadVersion) return;
-    resourceFieldSettings.set(key, settings);
-    initOptionFields();
-    if (optionsRoute) renderResourceFields();
-    else {
-      renderHead();
-      initTableControls();
-      render();
-    }
+  function sameFieldOptions(a, b) {
+    return a.mode === b.mode && Boolean(a.multiple) === Boolean(b.multiple) &&
+      a.choices.length === b.choices.length && a.choices.every((value, index) => value === b.choices[index]);
   }
 
-  function addCatalogChoices(field, settings, additions) {
-    if (settings.mode !== "choice") throw new Error("此欄位目前使用文字輸入。");
-    for (const value of additions) {
-      if (field.multiple && catalogChoiceSeparator.test(value)) {
-        throw new Error("複選項目的名稱不可含逗號或頓號。");
+  async function writeResourceField(key, settings, version, change = null) {
+    const ref = doc(db, catalogFieldCollection(), key);
+    const optionsRef = doc(db, "catalogOptions", currentSource, "fields", key);
+    const field = cfg().columns.find(column => column.key === key) ?? {};
+    await runTransaction(db, async transaction => {
+      if (change) {
+        const snapshot = await transaction.get(optionsRef);
+        if (!sameFieldOptions(change.original, getFieldSettings(field, snapshot.data()))) {
+          throw new Error("選項已被其他人更新，請重新載入後再編輯。");
+        }
+        transaction.set(optionsRef, change.options);
       }
+      transaction.set(ref, settings);
+    });
+    if (version !== loadVersion) return;
+    catalogFieldSettings.set(key, settings);
+    if (change) fieldSettings.set(key, change.options);
+    renderResourceFields();
+  }
+
+  function addCatalogChoices(settings, additions) {
+    if (settings.mode !== "choice") throw new Error("此欄位目前使用文字輸入。");
+    if (settings.multiple && additions.some(value => catalogChoiceSeparator.test(value))) {
+      throw new Error("複選項目的名稱不可含逗號或頓號。");
     }
     const choices = [...new Set([...settings.choices, ...additions])];
     if (choices.length > 200) throw new Error("每個欄位最多可設定 200 個選項。");
     return { ...settings, choices };
   }
 
-  function showOptionsStatus(message = "") {
-    $optionsStatus.textContent = message;
-    $optionsStatus.hidden = !message;
-  }
-
-  function closeOptionsPanel() {
-    $optionsPanel.hidden = true;
-    if ($optionsDialog.open) {
-      $optionsDialog.close();
-      $optionsDialog.before($optionsPanel);
-    }
-    $optionsForm.reset();
-    showOptionsStatus();
-  }
-
-  function renderOptions() {
-    const field = optionColumns().find(column => column.key === $optionField.value);
-    if (!field) return;
-    const { mode, choices } = getFieldSettings(field, fieldSettings.get(field.key));
-    $optionMode.value = mode;
-    $optionMode.disabled = field.multiple === true;
-    $optionAdd.hidden = mode !== "choice";
-    $optionList.hidden = mode !== "choice";
-    $optionList.innerHTML = choices.length ? choices.map(option =>
-      `<li>${choiceChip(option)}<button class="btn btn-ghost" type="button" data-option="${esc(option)}" aria-label="移除 ${esc(option)}">移除</button></li>`
-    ).join("") : "<li>尚未設定選項。</li>";
-  }
-
-  async function updateOptions(change, { clearInput = false } = {}) {
-    if ($optionControls.disabled) return;
-    const field = optionColumns().find(column => column.key === $optionField.value);
-    const version = loadVersion;
-    const fieldRef = doc(db, "catalogOptions", currentSource, "fields", field.key);
-    $optionControls.disabled = true;
-    $closeOptions.disabled = true;
-    showOptionsStatus("儲存中…");
-    try {
-      const settings = await runTransaction(db, async transaction => {
-        const snapshot = await transaction.get(fieldRef);
-        const next = change(getFieldSettings(field, snapshot.data()));
-        transaction.set(fieldRef, next);
-        return next;
-      });
-      if (version !== loadVersion) return;
-      fieldSettings.set(field.key, settings);
-      if (tableReady && !optionsRoute) {
-        initTableControls();
-        render();
-      }
-      if (clearInput) $optionValue.value = "";
-      showOptionsStatus("已儲存。");
-    } catch (err) {
-      if (version !== loadVersion) return;
-      showOptionsStatus(err.code ? "無法儲存選項，請稍後再試。" : err.message);
-    } finally {
-      if (version === loadVersion) {
-        $optionControls.disabled = false;
-        $closeOptions.disabled = false;
-        renderOptions();
-      }
-    }
-  }
-
   function renderHead() {
     const title = optionsRoute
-      ? (currentSource === "resources" ? "資源欄位管理" : `${cfg().title}／下拉選項`)
+      ? (currentSource === "resources" ? "資源欄位管理" : "房源欄位管理")
       : cfg().title;
     $title.textContent = title;
     document.title = `${title} · 隱哈歌利管理後台`;
@@ -866,12 +889,9 @@
       if (link.hash.slice(1) === (optionsRoute ? `${currentSource}/options` : currentSource)) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    $head.innerHTML = "<tr>" + (cfg().catalog ? '<th class="admin-row-actions" scope="col">操作</th>' : "") +
-      tableColumns().map(column => {
-        const settings = column.configurable || (currentSource === "resources" && column.key !== "published")
-          ? `<button class="admin-field-settings" type="button" data-field-settings="${esc(column.key)}" aria-haspopup="dialog" aria-label="設定${esc(column.label)}欄位">⋯</button>` : "";
-        return `<th scope="col"${column.width ? ` data-width="${esc(column.width)}"` : ""}><div class="admin-column-heading"><button class="admin-sort-button" type="button" data-sort="${esc(column.key)}">${esc(column.label)} <span aria-hidden="true">↕</span></button>${settings}</div></th>`;
-      }).join("") + "</tr>";
+    $head.innerHTML = "<tr>" + tableColumns().map(column => {
+        return `<th scope="col"${column.width ? ` data-width="${esc(column.width)}"` : ""}><button class="admin-sort-button" type="button" data-sort="${esc(column.key)}">${esc(column.label)} <span aria-hidden="true">↕</span></button></th>`;
+      }).join("") + (cfg().catalog ? '<th class="admin-row-actions" scope="col">操作</th>' : "") + "</tr>";
     updateSortIndicators();
   }
 
@@ -915,11 +935,13 @@
     hideNotice();
     renderHead();
     closeListingForm();
-    closeOptionsPanel();
     $resourceFieldDialog.close();
     $resourceFields.hidden = true;
     fieldSettings = new Map();
-    resourceFieldSettings = new Map();
+    catalogFieldSettings = new Map();
+    columnOrder = [];
+    clearFieldDrag();
+    $resourceFieldList.inert = false;
     rows = [];
     $body.replaceChildren();
     $count.textContent = "";
@@ -937,15 +959,14 @@
       const [snap, options, schema] = await Promise.all([
         optionsRoute ? null : getDocsFromServer(query(collection(db, source), orderBy("createdAt", "desc"))),
         cfg().catalog ? getDocsFromServer(collection(db, "catalogOptions", source, "fields")) : null,
-        source === "resources" ? getDocsFromServer(collection(db, "resourceFields")) : null,
+        cfg().catalog ? getDocsFromServer(collection(db, catalogFieldCollection(source))) : null,
       ]);
       if (version !== loadVersion) return;
-      if (schema) resourceFieldSettings = new Map(schema.docs.map(field => [field.id, field.data()]));
-      if (options) {
-        fieldSettings = new Map(options.docs.map(setting => [setting.id, setting.data()]));
-        initOptionFields();
-        renderOptions();
+      if (schema) {
+        catalogFieldSettings = new Map(schema.docs.filter(field => field.id !== "columnOrder").map(field => [field.id, field.data()]));
+        columnOrder = schema.docs.find(field => field.id === "columnOrder")?.data().order ?? [];
       }
+      if (options) fieldSettings = new Map(options.docs.map(setting => [setting.id, setting.data()]));
       renderHead();
       rows = (snap?.docs ?? []).map(d => {
         const x = d.data();
@@ -955,9 +976,10 @@
           row.data = x;
           row.published = x.published === true;
         }
-        const columns = source === "resources" ? resourceColumns(true) : cfg().columns;
+        const columns = cfg().catalog ? configuredColumns(true) : cfg().columns;
         columns.forEach(c => {
-          row[c.key] = c.time ? x[c.key]?.toDate?.() || null : fieldValue(x, c);
+          row[c.key] = c.time ? x[c.key]?.toDate?.() || null
+            : cfg().catalog ? fieldValue(x, c) : (x[c.key] ?? "");
         });
         return row;
       });
@@ -967,12 +989,8 @@
       setDataLoading(false);
       if (optionsRoute) {
         $state.hidden = true;
-        if (source === "resources") {
-          renderResourceFields();
-          $resourceFields.hidden = false;
-        } else {
-          $optionsPanel.hidden = false;
-        }
+        renderResourceFields();
+        $resourceFields.hidden = false;
         return;
       }
       initTableControls();
@@ -1108,26 +1126,32 @@
     const focused = editor?.contains(document.activeElement) ? document.activeElement : null;
     $body.innerHTML = displayed.map(row => {
       const name = row[catalogDefinitions[currentSource].titleField];
-      return `<tr>
-        <td class="admin-row-actions" data-label="操作">
-          <button class="btn btn-ghost" type="button" data-action="edit" data-id="${esc(row.id)}" aria-label="編輯 ${esc(name)}">編輯</button>
-          <button class="btn btn-ghost admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}" aria-label="刪除 ${esc(name)}">刪除</button>
-        </td>` + cols.map(field => {
+      return "<tr>" + cols.map(field => {
         const value = row[field.key];
-        const content = field.type === "choice" && value ? choiceChips(field, value) : esc(value);
         const cls = field.cls ? ` class="${field.cls}"` : "";
         const width = field.width ? ` data-width="${esc(field.width)}"` : "";
-        return `<td data-label="${esc(field.label)}"${cls}${width}><button class="admin-cell-button" type="button" data-action="cell"
-          data-id="${esc(row.id)}" data-field="${esc(field.key)}" aria-label="編輯 ${esc(name)}的${esc(field.label)}${value ? `，目前為 ${esc(value)}` : ""}">${content || '<span class="admin-cell-empty">—</span>'}</button></td>`;
+        const hasChips = field.type === "choice" && Boolean(value);
+        const chips = hasChips ? choiceChips(field, value, option =>
+          `<button type="button" data-action="remove-chip" data-id="${esc(row.id)}" data-field="${esc(field.key)}"
+            data-value="${esc(option)}" aria-label="移除 ${esc(name)}的${esc(field.label)}選項 ${esc(option)}">×</button>`
+        ) : "";
+        const content = hasChips ? "＋" : esc(value);
+        return `<td data-label="${esc(field.label)}"${cls}${width}><div class="admin-cell-content">
+          ${chips}<button class="admin-cell-button${hasChips ? " admin-choice-edit" : ""}" type="button" data-action="cell"
+          data-id="${esc(row.id)}" data-field="${esc(field.key)}" aria-label="編輯 ${esc(name)}的${esc(field.label)}${value ? `，目前為 ${esc(value)}` : ""}">${content || '<span class="admin-cell-empty">—</span>'}</button></div></td>`;
       }).join("") +
-        `<td data-label="發布狀態"><span class="admin-publish-status${row.published ? " is-published" : ""}">
-          <span class="admin-publish-icon" aria-hidden="true">${row.published ? "✓" : "–"}</span>${row.published ? "已發布" : "未發布"}</span></td></tr>`;
+        `<td data-label="發布狀態"><button type="button" class="admin-publish-status${row.published ? " is-published" : ""}"
+          data-action="publication" data-id="${esc(row.id)}" aria-haspopup="dialog" aria-label="管理 ${esc(name)}的發布設定，目前${row.published ? "已發布" : "未發布"}">
+          <span class="admin-publish-icon" aria-hidden="true">${row.published ? "✓" : "–"}</span>${row.published ? "已發布" : "未發布"}</button></td>
+        <td class="admin-row-actions" data-label="操作">
+          <button class="btn btn-ghost admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}" aria-label="刪除 ${esc(name)}">刪除</button>
+        </td></tr>`;
     }).join("");
     if (editor) {
       const button = findCellButton(editor.dataset.id, editor.dataset.field);
       if (button) {
-        button.hidden = true;
-        button.after(editor);
+        button.parentElement.hidden = true;
+        button.parentElement.after(editor);
         focused?.focus();
       }
     }
@@ -1142,6 +1166,41 @@
     if (!editor) return false;
     editor.querySelector("input:enabled, textarea:enabled, summary")?.focus();
     return true;
+  }
+
+  function applySavedCell(row, record, field, settings) {
+    if (settings) fieldSettings.set(field.key, settings);
+    const updated = { ...row, data: record, published: record.published === true };
+    for (const column of catalogColumns()) updated[column.key] = fieldValue(record, column);
+    rows = rows.map(item => item.id === row.id ? updated : item);
+    syncFilter();
+    render();
+    findCellButton(row.id, field.key)?.focus();
+  }
+
+  async function removeCellChip(button, row) {
+    if (focusCellEditor()) return;
+    const field = catalogColumns().find(column => column.key === button.dataset.field);
+    const token = JSON.stringify([loadVersion, row.id]);
+    if (savingChipCells.has(token)) return;
+    const next = selectedChoices(field, row[field.key]).filter(value => value !== button.dataset.value).join("、");
+    const version = loadVersion;
+    savingChipCells.add(token);
+    button.disabled = true;
+    try {
+      const { record } = await saveCell(row, field, next, []);
+      if (version !== loadVersion) return;
+      applySavedCell(row, record, field);
+      showNotice("已移除這筆資料的選項。");
+    } catch (err) {
+      if (version !== loadVersion) return;
+      showNotice(err.code ? "無法移除選項，請稍後再試。" : err.message);
+      button.disabled = false;
+      button.focus();
+    } finally {
+      savingChipCells.delete(token);
+      button.disabled = false;
+    }
   }
 
   function openCellEditor(button, row) {
@@ -1177,14 +1236,15 @@
       const cellButton = findCellButton(row.id, field.key);
       editor.remove();
       if (cellButton) {
-        cellButton.hidden = false;
+        cellButton.parentElement.hidden = false;
         cellButton.focus();
       }
     };
-    button.hidden = true;
-    button.after(editor);
+    button.parentElement.hidden = true;
+    button.parentElement.after(editor);
     editor.querySelector("[data-cancel]").addEventListener("click", close);
     editor.addEventListener("change", updateChoiceSummary);
+    editor.addEventListener("click", removePickerChoice);
     const search = editor.querySelector("[data-choice-search]");
     const add = editor.querySelector("[data-add-choice]");
     if (choice) {
@@ -1206,7 +1266,7 @@
         const option = search.value.trim();
         if (!option || add.hidden) return;
         try {
-          addCatalogChoices(field, { mode: "choice", choices: field.choices }, [...additions, option]);
+          addCatalogChoices({ mode: "choice", multiple: field.multiple, choices: field.choices }, [...additions, option]);
         } catch (err) {
           showStatus(err.message);
           return;
@@ -1262,14 +1322,8 @@
       try {
         const { record, settings } = await saveCell(row, field, next, additions);
         if (version !== loadVersion) return;
-        if (settings) fieldSettings.set(field.key, settings);
-        const updated = { ...row, data: record, published: record.published === true };
-        for (const column of catalogColumns()) updated[column.key] = fieldValue(record, column);
-        rows = rows.map(item => item.id === row.id ? updated : item);
         editor.remove();
-        syncFilter();
-        render();
-        findCellButton(row.id, field.key)?.focus();
+        applySavedCell(row, record, field, settings);
         showNotice("已儲存。");
       } catch (err) {
         if (version !== loadVersion) return;
@@ -1299,7 +1353,11 @@
       let settings;
       if (fieldRef) {
         const options = await transaction.get(fieldRef);
-        settings = addCatalogChoices(baseField, getFieldSettings(baseField, options.data()), additions);
+        const stored = getFieldSettings(baseField, options.data());
+        const multiple = baseField.multiple || stored.multiple;
+        const next = addCatalogChoices({ ...stored, multiple }, additions);
+        if (!stored.multiple) delete next.multiple;
+        settings = next;
         transaction.set(fieldRef, settings);
       }
       const values = Object.fromEntries(columns.map(column => [column.key, current[column.key] ?? ""]));
@@ -1326,8 +1384,11 @@
     if (!cfg().catalog || focusCellEditor()) return;
     editingId = row?.id || null;
     const publicFields = new Set(row?.data?.publicFields || []);
-    $listingFormTitle.textContent = editingId ? "編輯資料" : "新增資料";
-    $listingFields.innerHTML = catalogColumns().map((field, index) => {
+    $listingFormTitle.textContent = editingId ? "發布設定" : "新增資料";
+    const columns = catalogColumns();
+    $listingFields.innerHTML = row ? columns.filter(field => !field.custom).map(field =>
+      `<label class="admin-public-field"><input type="checkbox" name="publicField" value="${esc(field.key)}"${publicFields.has(field.key) ? " checked" : ""}>${esc(field.label)}</label>`
+    ).join("") : columns.map((field, index) => {
       const id = `listing-field-${index}`;
       const value = fieldValue(row?.data, field);
       const required = field.key === catalogDefinitions[currentSource].titleField ? " required" : "";
@@ -1351,29 +1412,53 @@
       return `<textarea id="${id}" name="${field.key}" maxlength="999" rows="3"${required}>${esc(value)}</textarea>`;
     }
     if (field.type === "choice") {
-      const selected = field.multiple ? splitCatalogChoices(value) : [value];
-      const legacy = field.multiple ? splitCatalogChoices(savedValue) : [savedValue].filter(Boolean);
+      const selected = selectedChoices(field, value);
+      const legacy = selectedChoices(field, savedValue);
       const choices = [...new Set([...field.choices, ...legacy])];
       if (!field.multiple) choices.unshift("");
-      return `<details class="admin-choice-picker">
-        <summary aria-labelledby="${id}-label ${id}-summary" id="${id}-summary">${choiceChips(field, value)}</summary>
-        <div id="${id}" role="group" aria-labelledby="${id}-label">
-          ${choices.map(option => choiceOption(field, option, selected.includes(option), option !== "" && !field.choices.includes(option))).join("") || "尚未設定選項。"}
-        </div>
-      </details>`;
+      return `<div class="admin-choice-control">
+        <div data-selected-chips>${pickerChips(field, value)}</div>
+        <details class="admin-choice-picker">
+          <summary aria-labelledby="${id}-label ${id}-summary" id="${id}-summary">${field.multiple ? "選擇選項（可複選）" : "選擇選項"}</summary>
+          <div id="${id}" role="group" aria-labelledby="${id}-label">
+            ${choices.map(option => choiceOption(field, option, selected.includes(option), option !== "" && !field.choices.includes(option))).join("") || "尚未設定選項。"}
+          </div>
+        </details>
+      </div>`;
     }
     return `<input id="${id}" name="${field.key}" type="text" maxlength="999" value="${esc(value)}"${required}>`;
   }
 
-  function choiceChip(value) {
+  function choiceChip(value, action = "") {
     const color = [...value].reduce((sum, char) => sum + char.codePointAt(0), 0) % 5;
-    return `<span class="admin-chip" data-color="${color}">${esc(value)}</span>`;
+    return `<span class="admin-chip" data-color="${color}"><span>${esc(value)}</span>${action}</span>`;
   }
 
-  function choiceChips(field, value) {
-    const values = field.multiple ? splitCatalogChoices(value) : [value].filter(Boolean);
-    return values.length ? `<span class="admin-chips">${values.map(choiceChip).join("")}</span>`
-      : `<span class="admin-cell-empty">${field.multiple ? "請選擇（可複選）" : "請選擇"}</span>`;
+  function selectedChoices(field, value) {
+    return field.multiple ? splitCatalogChoices(value) : [value].filter(Boolean);
+  }
+
+  function choiceChips(field, value, action = () => "") {
+    const values = selectedChoices(field, value);
+    return values.length
+      ? `<span class="admin-chips">${values.map(option => choiceChip(option, action(option))).join("")}</span>` : "";
+  }
+
+  function pickerChips(field, value) {
+    return choiceChips(field, value, option =>
+      `<button type="button" data-remove-selection="${esc(option)}" aria-label="取消選取 ${esc(option)}">×</button>`);
+  }
+
+  function removePickerChoice(event) {
+    const button = event.target.closest("button[data-remove-selection]");
+    if (!button) return;
+    const control = button.closest(".admin-choice-control");
+    const input = [...control.querySelectorAll("input:checked")].find(item => item.value === button.dataset.removeSelection);
+    if (!input) return;
+    input.checked = false;
+    if (input.type === "radio") control.querySelector('input[value=""]').checked = true;
+    updateChoiceSummary({ target: input });
+    control.querySelector("summary").focus();
   }
 
   function choiceOption(field, value, checked, legacy = false) {
@@ -1388,7 +1473,7 @@
     if (!picker) return;
     const checked = [...picker.querySelectorAll("input:checked")].map(input => input.value);
     const multiple = event.target.type === "checkbox";
-    picker.querySelector("summary").innerHTML = choiceChips({ multiple }, checked.join("、"));
+    picker.parentElement.querySelector("[data-selected-chips]").innerHTML = pickerChips({ multiple }, checked.join("、"));
     if (!multiple) {
       picker.open = false;
       if (event.target === document.activeElement) picker.querySelector("summary").focus();
@@ -1413,9 +1498,8 @@
     const sourceConfig = cfg();
     const user = currentUser;
     const existing = rows.find(row => row.id === editingId)?.data;
-    const hiddenBuiltIns = new Set(source === "resources"
-      ? resourceColumns(true).filter(field => field.removed && !field.custom).map(field => field.key)
-      : []);
+    const hiddenBuiltIns = new Set(configuredColumns(true)
+      .filter(field => field.removed && !field.custom).map(field => field.key));
     const publicFields = [...$listingFields.querySelectorAll('input[name="publicField"]:checked')]
       .map(input => input.value);
     publicFields.push(...(existing?.publicFields ?? []).filter(key => hiddenBuiltIns.has(key)));
@@ -1429,54 +1513,61 @@
       return;
     }
 
-    const formData = new FormData($listingForm);
+    const id = editingId;
+    const published = $listingPublished.checked;
+    const recordRef = id ? doc(db, source, id) : doc(collection(db, source));
+    const publicRef = doc(db, sourceConfig.publicCollection, recordRef.id);
     const values = {};
     const customFields = {};
-    const columns = source === "resources" ? resourceColumns(true).map(applyFieldOptions) : catalogColumns();
-    for (const field of columns) {
-      if (field.removed && field.custom) continue;
-      const value = field.removed ? fieldValue(existing, field)
-        : field.multiple ? formData.getAll(field.key).join("、") : String(formData.get(field.key) ?? "").trim();
-      if (value.length > 999) {
-        showListingNotice(`「${field.label}」不可超過 999 字。`);
-        return;
+    if (!id) {
+      const formData = new FormData($listingForm);
+      for (const field of configuredColumns(true).map(applyFieldOptions)) {
+        if (field.removed && field.custom) continue;
+        const value = field.removed ? ""
+          : field.multiple ? formData.getAll(field.key).join("、") : String(formData.get(field.key) ?? "").trim();
+        if (value.length > 999) {
+          showListingNotice(`「${field.label}」不可超過 999 字。`);
+          return;
+        }
+        if (field.custom) customFields[field.key] = value;
+        else values[field.key] = value;
       }
-      if (field.custom) customFields[field.key] = value;
-      else values[field.key] = value;
-    }
-    const id = editingId;
-    const record = {
-      ...values,
-      ...(Object.keys(customFields).length ? { customFields } : {}),
-      published: $listingPublished.checked,
-      publicFields,
-      createdAt: rows.find(row => row.id === id)?.data?.createdAt || serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    const recordRef = id
-      ? doc(db, source, id)
-      : doc(collection(db, source));
-    const publicRef = doc(db, sourceConfig.publicCollection, recordRef.id);
-    const batch = writeBatch(db);
-    batch.set(recordRef, record, { merge: source === "resources" && Boolean(id) });
-    if (record.published) {
-      const publicRecord = {};
-      publicFields.forEach(key => { publicRecord[key] = values[key]; });
-      batch.set(publicRef, publicRecord);
-    } else {
-      batch.delete(publicRef);
     }
 
     $saveListing.disabled = true;
     $cancelListing.disabled = true;
     showListingNotice();
     try {
-      await batch.commit();
+      if (id) {
+        await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(recordRef);
+          if (!snapshot.exists()) throw new Error("這筆資料已被刪除，請重新載入。");
+          transaction.update(recordRef, { published, publicFields, updatedAt: serverTimestamp() });
+          if (published) {
+            const current = snapshot.data();
+            transaction.set(publicRef, Object.fromEntries(publicFields.map(key => [key, current[key] ?? ""])));
+          } else {
+            transaction.delete(publicRef);
+          }
+        });
+      } else {
+        const batch = writeBatch(db);
+        batch.set(recordRef, {
+          ...values,
+          ...(Object.keys(customFields).length ? { customFields } : {}),
+          published,
+          publicFields,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        if (published) batch.set(publicRef, Object.fromEntries(publicFields.map(key => [key, values[key]])));
+        await batch.commit();
+      }
       if (currentSource === source && currentUser === user) await loadData();
     } catch (err) {
       if (currentSource !== source || currentUser !== user) return;
       console.warn(`儲存 ${source} 資料失敗`, err);
-      showListingNotice("儲存失敗，請確認 Firestore 規則已更新並發布後再試。");
+      showListingNotice(err.code ? "儲存失敗，請確認 Firestore 規則已更新並發布後再試。" : err.message);
     } finally {
       $saveListing.disabled = false;
       $cancelListing.disabled = false;
@@ -1528,7 +1619,7 @@
             createdAt: existing?.data?.createdAt || serverTimestamp(),
             updatedAt: serverTimestamp(),
           };
-          batch.set(recordRef, record, { merge: source === "resources" && Boolean(existing) });
+          batch.set(recordRef, record, { merge: Boolean(existing) });
 
           const publicRef = doc(db, sourceConfig.publicCollection, recordRef.id);
           if (item.published) {
