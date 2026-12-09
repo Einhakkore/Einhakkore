@@ -292,15 +292,16 @@ service cloud.firestore {
       allow create, update: if isAdmin() &&
         ((catalog in ['resources', 'housing'] && isCustomCatalogField(field)) ||
           (catalog == 'resources' && field in [
-            'cooperationStatus', 'location', 'type', 'resourceProvided', 'contactResult'
+            'cooperationStatus', 'name', 'location', 'type', 'resourceProvided',
+            'contactPerson', 'email', 'line', 'phone', 'contactResult', 'website', 'notes'
           ]) || (catalog == 'housing' && field in [
-            'status', 'region', 'fee', 'privateEntrance', 'cooking', 'roomType'
+            'unitName', 'status', 'contactPerson', 'region', 'fee',
+            'privateEntrance', 'cooking', 'roomType', 'notes'
           ])) &&
         request.resource.data.keys().hasOnly(['mode', 'choices', 'multiple']) &&
-        request.resource.data.mode in ['text', 'choice'] &&
+        request.resource.data.mode in ['text', 'textarea', 'choice'] &&
         (!('multiple' in request.resource.data) ||
           (request.resource.data.multiple is bool && request.resource.data.mode == 'choice')) &&
-        (field != 'roomType' || request.resource.data.mode == 'choice') &&
         request.resource.data.choices is list &&
         request.resource.data.choices.size() <= 200 &&
         request.resource.data.choices.toSet().size() == request.resource.data.choices.size();
