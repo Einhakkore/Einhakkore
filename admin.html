@@ -131,7 +131,7 @@
           <p class="admin-notice" id="listingNotice" role="status" hidden></p>
           <div class="admin-listing-fields" id="listingFields"></div>
           <fieldset class="admin-public-fields">
-            <legend>公開欄位</legend>
+            <legend>選擇要公開內容</legend>
             <div class="admin-chips" id="listingPublicFields"></div>
           </fieldset>
           <p class="admin-public-help" id="listingSaveHelp">「儲存」會將資料保留為未發布。</p>
@@ -142,6 +142,8 @@
           </div>
         </form>
       </dialog>
+
+      <dialog class="admin-listing-dialog admin-cell-dialog" id="cellDialog" aria-labelledby="cellDialogTitle"></dialog>
 
       <div class="admin-table-controls" id="tableControls" hidden>
         <label class="admin-listing-field">
@@ -314,6 +316,7 @@
   const $export = document.getElementById("btnExport");
   const $newListing = document.getElementById("btnNewListing");
   const $listingForm = document.getElementById("listingForm");
+  const $cellDialog = document.getElementById("cellDialog");
   const $listingDialog = document.getElementById("listingDialog");
   const $listingNotice = document.getElementById("listingNotice");
   const $listingFields = document.getElementById("listingFields");
@@ -540,6 +543,9 @@
     if (file) await importCatalogCsv(file);
     $importFile.value = "";
   });
+  $cellDialog.addEventListener("cancel", event => {
+    if ($cellDialog.querySelector("fieldset")?.disabled) event.preventDefault();
+  });
   $cancelListing.addEventListener("click", closeListingForm);
   $listingDialog.addEventListener("cancel", event => {
     event.preventDefault();
@@ -555,18 +561,20 @@
     if (!button) return;
     button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
   });
-  $listingFields.addEventListener("input", event => {
-    if (event.target.matches("[data-listing-choice-search]")) {
-      filterChoiceOptions(event.target.closest("details"), event.target.value);
+  $listingFields.addEventListener("click", event => {
+    const button = event.target.closest("button[data-open-listing-choice], button[data-remove-listing-choice]");
+    if (!button) return;
+    const control = button.closest("[data-listing-choice]");
+    const field = catalogColumns().find(column => column.key === control.dataset.listingChoice);
+    const input = control.querySelector("input[type=hidden]");
+    if (button.hasAttribute("data-remove-listing-choice")) {
+      const remaining = selectedChoices(field, input.value).filter(option => option !== button.dataset.removeListingChoice);
+      updateListingChoice(control, field, remaining.join("、"));
+      control.querySelector("[data-open-listing-choice]").focus();
+    } else {
+      openListingChoiceDialog(control, field, input.value);
     }
   });
-  $listingFields.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.isComposing && event.target.matches("[data-listing-choice-search]")) {
-      event.preventDefault();
-    }
-  });
-  $listingFields.addEventListener("change", updateChoiceSummary);
-  $listingFields.addEventListener("click", removePickerChoice);
 
   $body.addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");
@@ -580,7 +588,7 @@
       openCellEditor(button, row);
     } else if (button.dataset.action === "remove-chip") {
       await removeCellChip(button, row);
-    } else if (button.dataset.action === "delete" && !focusCellEditor()) {
+    } else if (button.dataset.action === "delete") {
       await removeListing(row);
     }
   });
@@ -592,6 +600,7 @@
     $panelView.hidden = true;
     rows = [];
     closeListingForm();
+    $cellDialog.close();
     $resourceFieldDialog.close();
     setLoginError();
     $menu.setAttribute("aria-expanded", "false");
@@ -947,6 +956,7 @@
     hideNotice();
     renderHead();
     closeListingForm();
+    $cellDialog.close();
     $resourceFieldDialog.close();
     $resourceFields.hidden = true;
     fieldSettings = new Map();
@@ -1134,8 +1144,6 @@
 
   function renderCatalog(displayed) {
     const cols = catalogColumns();
-    const editor = $body.querySelector(".admin-cell-editor");
-    const focused = editor?.contains(document.activeElement) ? document.activeElement : null;
     $body.innerHTML = displayed.map(row => {
       const name = row[catalogDefinitions[currentSource].titleField];
       return "<tr>" + cols.map(field => {
@@ -1159,25 +1167,10 @@
           <button class="btn btn-ghost admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}" aria-label="刪除 ${esc(name)}">刪除</button>
         </td></tr>`;
     }).join("");
-    if (editor) {
-      const button = findCellButton(editor.dataset.id, editor.dataset.field);
-      if (button) {
-        button.parentElement.hidden = true;
-        button.parentElement.after(editor);
-        focused?.focus();
-      }
-    }
   }
 
   function findCellButton(id, field) {
     return $body.querySelector(`button[data-action="cell"][data-id="${CSS.escape(id)}"][data-field="${CSS.escape(field)}"]`);
-  }
-
-  function focusCellEditor() {
-    const editor = $body.querySelector(".admin-cell-editor");
-    if (!editor) return false;
-    editor.querySelector("input:enabled, textarea:enabled, summary")?.focus();
-    return true;
   }
 
   function applySavedCell(row, record, field, settings) {
@@ -1191,7 +1184,6 @@
   }
 
   async function removeCellChip(button, row) {
-    if (focusCellEditor()) return;
     const field = catalogColumns().find(column => column.key === button.dataset.field);
     const token = JSON.stringify([loadVersion, row.id]);
     if (savingChipCells.has(token)) return;
@@ -1216,58 +1208,50 @@
   }
 
   function openCellEditor(button, row) {
-    if (focusCellEditor()) return;
     const field = catalogColumns().find(column => column.key === button.dataset.field);
     const value = row[field.key];
     const editor = document.createElement("form");
     editor.className = "admin-cell-editor";
-    editor.dataset.id = row.id;
-    editor.dataset.field = field.key;
-    const id = "inline-field";
+    const id = "cell-edit-value";
     const choice = field.type === "choice";
     const additions = [];
     const version = loadVersion;
-    editor.innerHTML = `<fieldset class="admin-listing-field">
-      ${choice ? `<span id="${id}-label" class="admin-listing-field__label">${esc(field.label)}</span>` : `<label for="${id}">${esc(field.label)}</label>`}
-      ${listingControl(field, id, value, value, field.key === catalogDefinitions[currentSource].titleField ? " required" : "")}
-      ${choice ? `<input type="text" maxlength="999" aria-label="搜尋或新增選項" placeholder="搜尋或新增選項" data-choice-search>
-        <button class="btn btn-ghost" type="button" data-add-choice hidden></button>` : ""}
-      <div class="admin-cell-actions">
-        <button class="btn btn-primary" type="submit">儲存</button>
-        <button class="btn btn-ghost" type="button" data-cancel>取消</button>
-      </div>
-      <p class="admin-cell-status" role="status" hidden></p>
-    </fieldset>`;
+    editor.innerHTML = `<header class="admin-cell-dialog-heading">
+        <h2 id="cellDialogTitle">${esc(field.label)}</h2>
+        <p>${esc(row[catalogDefinitions[currentSource].titleField])}</p>
+      </header>
+      <fieldset class="admin-listing-field">
+        ${choice ? `<input type="search" maxlength="999" aria-label="搜尋或新增選項" placeholder="搜尋或新增選項" data-choice-search>
+          <button class="btn btn-ghost" type="button" data-add-choice hidden></button>` : ""}
+        ${listingControl(field, id, value, value, field.key === catalogDefinitions[currentSource].titleField ? " required" : "", "expanded")}
+        <p class="admin-cell-status" role="status" hidden></p>
+        <div class="admin-cell-actions">
+          <button class="btn btn-ghost" type="button" data-cancel>取消</button>
+          <button class="btn btn-primary" type="submit">儲存</button>
+        </div>
+      </fieldset>`;
+    $cellDialog.replaceChildren(editor);
     const controls = editor.querySelector("fieldset");
     const status = editor.querySelector("[role=status]");
     const showStatus = message => {
       status.textContent = message;
       status.hidden = !message;
     };
-    const close = () => {
-      const cellButton = findCellButton(row.id, field.key);
-      editor.remove();
-      if (cellButton) {
-        cellButton.parentElement.hidden = false;
-        cellButton.focus();
-      }
-    };
-    button.parentElement.hidden = true;
-    button.parentElement.after(editor);
+    const close = () => $cellDialog.close();
+    $cellDialog.showModal();
     editor.querySelector("[data-cancel]").addEventListener("click", close);
     editor.addEventListener("change", updateChoiceSummary);
     editor.addEventListener("click", removePickerChoice);
     const search = editor.querySelector("[data-choice-search]");
     const add = editor.querySelector("[data-add-choice]");
     if (choice) {
-      const picker = editor.querySelector("details");
+      const picker = editor.querySelector(".admin-choice-picker");
       const list = picker.querySelector("[role=group]");
       const updateSearch = () => {
         const query = search.value.trim();
         const options = filterChoiceOptions(picker, query);
         add.hidden = !query || options.includes(query);
         add.textContent = `＋ 新增「${query}」`;
-        picker.open = true;
       };
       search.addEventListener("input", updateSearch);
       add.addEventListener("click", () => {
@@ -1280,15 +1264,15 @@
           return;
         }
         additions.push(option);
-        list.insertAdjacentHTML("beforeend", choiceOption(field, option, true));
+        list.querySelector(".admin-choice-no-results")
+          .insertAdjacentHTML("beforebegin", choiceOption(field, option, true));
         // A checked radio inserted into the same group replaces the previous selection.
-        updateChoiceSummary({ target: list.querySelector("label:last-child input") });
+        updateChoiceSummary({ target: list.querySelector("label:last-of-type input") });
         search.value = "";
         updateSearch();
         showStatus("");
         search.focus();
       });
-      picker.open = true;
       search.focus();
     } else {
       editor.querySelector("input, textarea").focus();
@@ -1330,13 +1314,14 @@
       try {
         const { record, settings } = await saveCell(row, field, next, additions);
         if (version !== loadVersion) return;
-        editor.remove();
+        close();
         applySavedCell(row, record, field, settings);
         showNotice("已儲存。");
       } catch (err) {
         if (version !== loadVersion) return;
         showStatus(err.code ? "儲存失敗，請稍後再試。" : err.message);
-        if (!editor.isConnected) showNotice(status.textContent);
+        controls.disabled = false;
+        editor.querySelector('button[type="submit"]').focus();
       } finally {
         controls.disabled = false;
       }
@@ -1389,7 +1374,7 @@
   }
 
   function openListingForm(row = null) {
-    if (!cfg().catalog || focusCellEditor()) return;
+    if (!cfg().catalog) return;
     editingId = row?.id || null;
     const publicFields = new Set(row?.data?.publicFields || []);
     $listingFormTitle.textContent = row ? "發布設定" : "新增資料";
@@ -1399,12 +1384,17 @@
     $listingFields.innerHTML = row ? "" : columns.map((field, index) => {
       const id = `listing-field-${index}`;
       const required = field.key === titleField;
-      return `<div class="admin-listing-field" data-form-width="${esc(field.width)}">
-        ${field.type === "choice"
-          ? `<span class="admin-listing-field__label" id="${id}-label">${esc(field.label)}${required ? "（必填）" : ""}</span>`
-          : `<label class="admin-listing-field__label" for="${id}">${esc(field.label)}${required ? "（必填）" : ""}</label>`}
-        ${listingControl(field, id, "", "", required ? " required" : "", true)}
-      </div>`;
+      const label = `<label class="admin-listing-field__label" for="${id}">${esc(field.label)}${required ? "（必填）" : ""}</label>`;
+      const control = field.type === "choice"
+        ? `<div class="admin-choice-control" data-listing-choice="${esc(field.key)}">
+            <input type="hidden" name="${esc(field.key)}">
+            <div data-selected-chips></div>
+            <button class="admin-choice-trigger" id="${id}" type="button" aria-haspopup="dialog" data-open-listing-choice>
+              ${field.multiple ? "選擇選項（可複選）" : "選擇選項"}
+            </button>
+          </div>`
+        : listingControl(field, id, "", "", required ? " required" : "");
+      return `<div class="admin-listing-field">${label}${control}</div>`;
     }).join("");
     $listingPublicFields.innerHTML = columns.filter(field => !field.custom).map(field =>
       `<button class="admin-public-field" type="button" data-public-field="${esc(field.key)}"
@@ -1416,32 +1406,68 @@
     showListingNotice();
     $listingDialog.showModal();
     const firstControl = row ? $listingPublicFields.querySelector("button")
-      : $listingFields.querySelector("summary, input:not([type=search]), textarea");
+      : $listingFields.querySelector("button[data-open-listing-choice], input:not([type=hidden]), textarea");
     firstControl?.focus();
     hideNotice();
   }
 
-  function listingControl(field, id, value, savedValue, required = "", searchable = false) {
+  function updateListingChoice(control, field, value) {
+    control.querySelector("input[type=hidden]").value = value;
+    control.querySelector("[data-selected-chips]").innerHTML = choiceChips(field, value, option =>
+      `<button type="button" data-remove-listing-choice="${esc(option)}" aria-label="取消選取 ${esc(option)}">×</button>`);
+  }
+
+  function openListingChoiceDialog(control, field, value) {
+    const editor = document.createElement("form");
+    editor.className = "admin-cell-editor";
+    editor.innerHTML = `<header class="admin-cell-dialog-heading"><h2 id="cellDialogTitle">${esc(field.label)}</h2></header>
+      <fieldset class="admin-listing-field">
+        <input type="search" aria-label="搜尋選項" placeholder="搜尋選項" data-choice-search>
+        ${listingControl(field, "listing-choice-value", value, value, "", "expanded")}
+        <div class="admin-cell-actions">
+          <button type="button" class="btn btn-ghost" data-cancel>取消</button>
+          <button type="submit" class="btn btn-primary">套用</button>
+        </div>
+      </fieldset>`;
+    const search = editor.querySelector("[data-choice-search]");
+    search.addEventListener("input", () => filterChoiceOptions(editor, search.value));
+    search.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+    });
+    editor.addEventListener("change", updateChoiceSummary);
+    editor.addEventListener("click", removePickerChoice);
+    editor.querySelector("[data-cancel]").addEventListener("click", () => $cellDialog.close());
+    editor.addEventListener("submit", event => {
+      event.preventDefault();
+      const entries = new FormData(editor).getAll(field.key);
+      updateListingChoice(control, field, entries.join("、"));
+      $cellDialog.close();
+    });
+    $cellDialog.replaceChildren(editor);
+    $cellDialog.showModal();
+    search.focus();
+  }
+
+  function listingControl(field, id, value, savedValue, required = "", pickerMode = "") {
+    const expanded = pickerMode === "expanded";
+    const label = expanded ? ' aria-labelledby="cellDialogTitle"' : "";
     if (field.type === "textarea") {
-      return `<textarea id="${id}" name="${field.key}" maxlength="999" rows="3"${required}>${esc(value)}</textarea>`;
+      return `<textarea id="${id}" name="${field.key}"${label} maxlength="999" rows="3"${required}>${esc(value)}</textarea>`;
     }
     if (field.type === "choice") {
       const selected = selectedChoices(field, value);
       const legacy = selectedChoices(field, savedValue);
       const choices = [...new Set([...field.choices, ...legacy])];
       if (!field.multiple) choices.unshift("");
+      const options = `<div id="${id}" class="admin-choice-list" role="group" aria-labelledby="${expanded ? "cellDialogTitle" : `${id}-label`}">
+        ${choices.map(option => choiceOption(field, option, selected.includes(option), option !== "" && !field.choices.includes(option))).join("")}<span class="admin-choice-no-results">沒有符合的選項</span>
+      </div>`;
       return `<div class="admin-choice-control">
         <div data-selected-chips>${pickerChips(field, value)}</div>
-        <details class="admin-choice-picker">
-          <summary aria-labelledby="${id}-label ${id}-summary" id="${id}-summary">${field.multiple ? "選擇選項（可複選）" : "選擇選項"}</summary>
-          ${searchable ? '<input class="admin-picker-search" type="search" data-listing-choice-search aria-label="搜尋選項" placeholder="搜尋選項">' : ""}
-          <div id="${id}" role="group" aria-labelledby="${id}-label">
-            ${choices.map(option => choiceOption(field, option, selected.includes(option), option !== "" && !field.choices.includes(option))).join("") || "尚未設定選項。"}
-          </div>
-        </details>
+        <div class="admin-choice-picker admin-choice-expanded">${options}</div>
       </div>`;
     }
-    return `<input id="${id}" name="${field.key}" type="text" maxlength="999" value="${esc(value)}"${required}>`;
+    return `<input id="${id}" name="${field.key}"${label} type="text" maxlength="999" value="${esc(value)}"${required}>`;
   }
 
   function choiceChip(value, action = "") {
@@ -1482,7 +1508,7 @@
     input.checked = false;
     if (input.type === "radio") control.querySelector('input[value=""]').checked = true;
     updateChoiceSummary({ target: input });
-    control.querySelector("summary").focus();
+    $cellDialog.querySelector("[data-choice-search]")?.focus();
   }
 
   function choiceOption(field, value, checked, legacy = false) {
@@ -1498,10 +1524,6 @@
     const checked = [...picker.querySelectorAll("input:checked")].map(input => input.value);
     const multiple = event.target.type === "checkbox";
     picker.parentElement.querySelector("[data-selected-chips]").innerHTML = pickerChips({ multiple }, checked.join("、"));
-    if (!multiple) {
-      picker.open = false;
-      if (event.target === document.activeElement) picker.querySelector("summary").focus();
-    }
   }
 
   function showListingNotice(message = "") {
