@@ -36,8 +36,6 @@
       <div class="admin-sidebar-content" id="adminSidebarContent">
         <nav aria-label="管理頁面" id="adminNav">
           <a href="#contacts">聯絡訊息</a>
-          <a href="#volunteers">志工報名</a>
-          <a href="#donations">奉獻紀錄</a>
           <a href="#resources">資源管理</a>
           <a class="admin-subnav" href="#resources/options">資源欄位管理</a>
           <a href="#housing">房源管理</a>
@@ -53,7 +51,7 @@
     <section class="admin-panel" aria-labelledby="adminTitle">
       <header class="admin-header">
         <div>
-          <h1 id="adminTitle" tabindex="-1">奉獻紀錄</h1>
+          <h1 id="adminTitle" tabindex="-1">聯絡訊息</h1>
           <p class="admin-count" id="rowCountLine" data-state="idle">
             <span id="rowCount"></span>
             <span class="admin-count-placeholder" aria-hidden="true">共 <span class="admin-skeleton"></span> 筆</span>
@@ -230,6 +228,7 @@
 
   const SOURCES = {
     donations: {
+      hidden: true,
       title: "奉獻紀錄",
       csv:   "donations",
       empty: "尚未收到奉獻紀錄。",
@@ -244,6 +243,7 @@
       ],
     },
     volunteers: {
+      hidden: true,
       title: "志工報名",
       csv:   "volunteers",
       empty: "尚未收到志工報名。",
@@ -361,7 +361,7 @@
 
   function readRoute() {
     const [key, branch] = location.hash.slice(1).split("/");
-    const source = Object.hasOwn(SOURCES, key) ? key : "donations";
+    const source = Object.hasOwn(SOURCES, key) && !SOURCES[key].hidden ? key : "contacts";
     return { source, options: SOURCES[source].catalog === true && branch === "options" };
   }
 
