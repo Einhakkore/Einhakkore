@@ -5,40 +5,41 @@
       <img class="logo-light" src="assets/img/logo-on-light.png" alt="隱哈歌利 En-hakkore">
       <img class="logo-dark"  src="assets/img/logo-on-dark.png"  alt="" aria-hidden="true">
     </a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="開啟選單"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <button class="nav-link menu-toggle" id="menuToggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="開啟選單"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <nav class="nav" id="nav">
-      <a href="index.html"     data-page="home">首頁</a>
-      <a href="about.html"     data-page="about">關於我們</a>
+      <a class="nav-link" href="index.html"     data-page="home">首頁</a>
+      <a class="nav-link" href="about.html"     data-page="about">關於我們</a>
       <details class="participation-menu" id="participationMenu">
-        <summary class="participation-toggle">參與我們</summary>
-        <div class="participation-panel">
+        <summary class="nav-link participation-toggle" aria-controls="participationPanel" aria-expanded="false">
+          參與我們
+          <svg class="nav-link__chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </summary>
+        <div class="participation-panel" id="participationPanel">
           <div class="participation-group">
             <p>我是宣教士</p>
             <ul>
-              <li><a href="serve.html#fields">依需求尋找支持 <span aria-hidden="true">→</span></a></li>
-              <li><a href="contact.html#contactForm">尋求協助 <span aria-hidden="true">→</span></a></li>
+              <li><a class="link-arrow" href="serve.html#fields">依需求尋找支持 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
+              <li><a class="link-arrow" href="contact.html#contactForm">尋求協助 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
             </ul>
           </div>
           <div class="participation-group">
             <p>我想加入關顧網路</p>
             <ul>
-              <li><a href="serve.html#skill-match">提供專業資源 <span aria-hidden="true">→</span></a></li>
-              <li><a href="contact.html?topic=hosting#contactForm">提供住宿 <span aria-hidden="true">→</span></a></li>
+              <li><a class="link-arrow" href="serve.html#skill-match">提供專業資源 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
+              <li><a class="link-arrow" href="contact.html?topic=hosting#contactForm">提供住宿 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
             </ul>
           </div>
           <div class="participation-group">
             <p>其他參與</p>
             <ul>
-              <li><a href="give.html">奉獻支持 <span aria-hidden="true">→</span></a></li>
-              <li><a href="serve.html#watch">禱告同行 <span aria-hidden="true">→</span></a></li>
+              <li><a class="link-arrow" href="give.html">奉獻支持 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
+              <li><a class="link-arrow" href="serve.html#watch">禱告同行 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></li>
             </ul>
           </div>
         </div>
       </details>
-      <a href="give.html" class="donate-btn" data-page="give">
-        奉獻支持 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
-      </a>
-      <a href="contact.html"   data-page="contact">聯絡我們</a>
+      <a class="nav-link" href="give.html" data-page="give">奉獻支持</a>
+      <a class="nav-link" href="contact.html"   data-page="contact">聯絡我們</a>
     </nav>
   </div>
 </header>

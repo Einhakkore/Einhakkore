@@ -1,0 +1,149 @@
+/* Shared by the public site and the admin interface. */
+:root {
+  --ripple-stroke: 1px;
+  --ripple-inner-opacity: .60;
+  --ripple-outer-opacity: .25;
+  --ripple-duration: 450ms;
+  --ripple-easing: ease-out;
+  --ripple-button-inner: 6px;
+  --ripple-button-outer: 12px;
+  --ripple-nav-inner: 2px;
+  --ripple-nav-outer: 5px;
+  --ripple-compact-inner: 4px;
+  --ripple-compact-outer: 8px;
+  --ripple-arrow-inner: 3px;
+  --ripple-arrow-outer: 8px;
+}
+
+.ripple,
+.btn,
+.nav-link,
+.link-arrow__icon {
+  position: relative;
+}
+
+:is(.ripple, .btn, .nav-link, .link-arrow__icon)::before,
+:is(.ripple, .btn, .nav-link, .link-arrow__icon)::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ripple-distance) * var(--ripple-on, 0));
+  border: var(--ripple-stroke) solid var(--ripple-color, var(--surface-accent, #28718A));
+  border-radius: inherit;
+  opacity: calc(var(--ripple-opacity) * var(--ripple-on, 0));
+  pointer-events: none;
+  transition: inset var(--ripple-duration) var(--ripple-easing),
+              opacity var(--ripple-duration) var(--ripple-easing);
+}
+:is(.ripple, .btn, .nav-link, .link-arrow__icon)::before {
+  --ripple-distance: var(--ripple-inner, var(--ripple-button-inner));
+  --ripple-opacity: var(--ripple-inner-opacity);
+}
+:is(.ripple, .btn, .nav-link, .link-arrow__icon)::after {
+  --ripple-distance: var(--ripple-outer, var(--ripple-button-outer));
+  --ripple-opacity: var(--ripple-outer-opacity);
+}
+
+:where(:root:not([data-touch-input])) :is(.ripple, .btn, .nav-link):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):focus-visible,
+:where(:root:not([data-touch-input])) .link-arrow:focus-visible > .link-arrow__icon,
+.participation-menu[open] > .nav-link {
+  --ripple-on: 1;
+}
+
+.participation-menu[open] > .nav-link::before,
+.participation-menu[open] > .nav-link::after {
+  animation: ripple-expand var(--ripple-duration) var(--ripple-easing);
+}
+@keyframes ripple-expand {
+  from { inset: 0; opacity: 0; }
+}
+
+/* A closed disclosure clears the touch state immediately. */
+:root[data-touch-input] .participation-menu:not([open]) > .nav-link::before,
+:root[data-touch-input] .participation-menu:not([open]) > .nav-link::after {
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-touch-input])) :is(.ripple, .btn, .nav-link):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover,
+  :where(:root:not([data-touch-input])) .link-arrow:hover > .link-arrow__icon {
+    --ripple-on: 1;
+  }
+}
+
+:where(:root:not([data-touch-input])) :is(.ripple, .btn, .nav-link, .link-arrow):focus-visible {
+  outline: 2px solid var(--focus-color, var(--ripple-color, var(--surface-accent, #28718A)));
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 27px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--surface-accent, #28718A);
+  font-family: var(--font-zh, inherit);
+  font-size: var(--fs-md, .9375rem);
+  font-weight: var(--fw-medium, 500);
+  letter-spacing: var(--ls-cjk, normal);
+  line-height: var(--lh-title, 1.4);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary {
+  --ripple-color: var(--amber-500, #FFBA49);
+  --focus-color: var(--surface-accent, #28718A);
+  border-color: transparent;
+  background: var(--amber-500, #FFBA49);
+  color: var(--ink-900, #1A2E40);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--surface-accent, #28718A);
+}
+.btn:is(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  opacity: .6;
+}
+.btn:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+.btn[aria-busy="true"] { cursor: wait; }
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--link-color, var(--surface-fg, inherit));
+  text-decoration: none;
+}
+:where(:root:not([data-touch-input])) .link-arrow:focus-visible {
+  color: var(--ripple-color, var(--surface-accent, #28718A));
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-touch-input])) .link-arrow:hover {
+    color: var(--ripple-color, var(--surface-accent, #28718A));
+  }
+}
+.link-arrow__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  --ripple-inner: var(--ripple-arrow-inner);
+  --ripple-outer: var(--ripple-arrow-outer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ripple, .btn, .nav-link, .link-arrow__icon)::before,
+  :is(.ripple, .btn, .nav-link, .link-arrow__icon)::after {
+    transition: none;
+  }
+  .participation-menu[open] > .nav-link::before,
+  .participation-menu[open] > .nav-link::after {
+    animation: none;
+  }
+}

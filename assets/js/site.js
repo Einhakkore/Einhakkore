@@ -5,6 +5,12 @@
 
 (function () {
 
+  const root = document.documentElement;
+  document.addEventListener("pointerdown", (event) => {
+    root.toggleAttribute("data-touch-input", event.pointerType === "touch");
+  }, { passive: true, capture: true });
+  document.addEventListener("keydown", () => root.removeAttribute("data-touch-input"), { capture: true });
+
   // ---------- Shared partials loader ----------
   // 每頁把 <div data-include="header|footer|newsletter|aurora|icons|flow"></div>
   // 換成 assets/partials/*.html 的內容，nav / footer / 訂閱只要改一次。
@@ -179,12 +185,25 @@
     const nav = document.getElementById("nav");
     const participationMenu = document.getElementById("participationMenu");
     const participationBtn = participationMenu?.querySelector("summary");
-    if (menuBtn && nav) {
+    if (menuBtn && nav && participationMenu && participationBtn) {
+      function closeParticipation() {
+        participationMenu.open = false;
+        participationBtn.setAttribute("aria-expanded", "false");
+      }
+
+      participationMenu.addEventListener("toggle", () => {
+        participationBtn.setAttribute("aria-expanded", String(participationMenu.open));
+      });
+
+      participationMenu.addEventListener("focusout", (e) => {
+        if (e.relatedTarget && !participationMenu.contains(e.relatedTarget)) closeParticipation();
+      });
+
       function setNavOpen(open) {
         nav.classList.toggle("open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
         menuBtn.setAttribute("aria-label", open ? "關閉選單" : "開啟選單");
-        if (!open && participationMenu) participationMenu.open = false;
+        if (!open) closeParticipation();
       }
 
       menuBtn.addEventListener("click", () => setNavOpen(!nav.classList.contains("open")));
@@ -194,32 +213,36 @@
       nav.addEventListener("click", (e) => {
         const link = e.target.closest("a");
         if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        if (nav.classList.contains("open")) menuBtn.focus();
-        else if (participationMenu?.contains(link)) participationBtn.focus();
+        if (nav.classList.contains("open")) menuBtn.focus({ preventScroll: true });
+        else if (participationMenu.contains(link)) participationBtn.focus({ preventScroll: true });
         setNavOpen(false);
       });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (participationMenu?.open) {
-          participationMenu.open = false;
-          participationBtn.focus();
+        if (participationMenu.open) {
+          e.preventDefault();
+          closeParticipation();
+          participationBtn.focus({ preventScroll: true });
         } else if (nav.classList.contains("open")) {
+          e.preventDefault();
           setNavOpen(false);
-          menuBtn.focus();
+          menuBtn.focus({ preventScroll: true });
         }
       });
     }
 
-    // ---------- Highlight current page ----------
-    const currentPage = document.body.getAttribute("data-page");
-    if (currentPage) {
-      participationBtn?.classList.toggle("active", ["serve", "resources", "housing"].includes(currentPage));
-      document.querySelectorAll(".nav a[data-page]").forEach(a => {
-        if (a.getAttribute("data-page") === currentPage) {
-          a.classList.add("active");
-        }
-      });
+    const currentPage = document.body.dataset.page;
+    const currentNavLink = [...document.querySelectorAll(".nav-link[data-page]")]
+      .find(link => link.dataset.page === currentPage);
+    if (currentNavLink) {
+      currentNavLink.setAttribute("aria-current", "page");
+    } else {
+      const currentPath = window.location.pathname;
+      const currentFooterLink = [...document.querySelectorAll(".footer-col a")]
+        .find(link => link.pathname === currentPath && !link.hash);
+      currentFooterLink?.setAttribute("aria-current", "page");
     }
+    participationBtn?.classList.toggle("is-current", ["serve", "resources", "housing"].includes(currentPage));
 
     // ---------- Contact guide cards ↔ Category select ----------
     initContactGuides();

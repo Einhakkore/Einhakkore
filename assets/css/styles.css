@@ -1,3 +1,5 @@
+@import url("buttons.css");
+
 /* ============================================================
    ENHAKORRE — Final Stylesheet
    暖中性鋪面 + 深色骨架 + 琥珀／陶土／鼠尾草點睛
@@ -266,7 +268,6 @@
   /* 膠囊 60 + 上下 margin 10。header 用它把自己的高度從版面收掉，
      第一個區塊再用它把 padding-top 補回來 —— 兩邊一定要同一支變數。 */
   --header-h:      80px;
-  --nav-hover-bg:  rgba(26, 46, 64, .09);
 
   /* Footer 上緣水面的高度。main 會在底部留一段等高的透明空白給它，
      波浪只畫在那段空白裡，所以永遠不會壓到內容。兩邊共用這一支。 */
@@ -310,7 +311,6 @@ body[data-page="serve"] {
   --header-fg:     var(--stop-0-fg);
   --header-border: rgba(255, 255, 255, .12);
   --header-shadow: 0 10px 30px rgba(0, 0, 0, .28);
-  --nav-hover-bg:  rgba(255, 255, 255, .13);
   --nav-accent:    var(--amber-400);
 
   --card-bg:       var(--surface-4);
@@ -363,14 +363,12 @@ body[data-header-theme="light"] {
   --header-fg:       var(--ink-800);
   --header-border:   var(--line-dim);
   --header-shadow:   0 10px 30px rgba(26, 46, 64, .10);
-  --nav-hover-bg:    rgba(26, 46, 64, .09);
   --nav-accent:      var(--mineral-700);
 }
 body[data-header-theme="dark"] {
   --header-fg:       var(--white);
   --header-border:   rgba(255, 255, 255, .14);
   --header-shadow:   0 10px 30px rgba(0, 0, 0, .28);
-  --nav-hover-bg:    rgba(255, 255, 255, .13);
   --nav-accent:      var(--amber-400);
 }
 
@@ -399,7 +397,7 @@ body {
      關掉 synthesis 之後，任何漏掉實體檔的組合會直接露出來，而不是
      偷偷以合成假斜體／假粗體矇混過去。 */
   font-synthesis: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   /* Sticky footer：body 為 flex 直欄、撐滿至少一個視窗高，
      main 伸展佔滿剩餘空間，短頁面時 footer 也會貼在視窗最底部。
@@ -562,74 +560,48 @@ body[data-header-theme="dark"]  .logo .logo-dark  { opacity: 1; }
 body[data-header-theme="light"] .logo .logo-dark,
 body[data-header-theme="dark"]  .logo .logo-light { opacity: 0; }
 
-.nav { display: flex; align-items: center; gap: 2px; }
-.nav :is(a, .participation-toggle) {
-  /* isolation 讓下面那顆 ::before 的 z-index: -1 停在連結自己的堆疊脈絡裡。
-     少了它會掉到 .site-header 的底部，被膠囊的底色蓋掉、整個看不見。 */
-  position: relative; isolation: isolate;
-  font-size: var(--fs-md); padding: 8px 16px;
-  color: var(--header-fg);
-  opacity: .78;
-  /* 色彩跟著主題翻，要跟 --header-tint 同速；opacity 是 hover 的微互動，維持短 */
-  transition: color .45s cubic-bezier(.16, 1, .3, 1), opacity .2s ease;
-  font-weight: var(--fw-regular);
-  border-radius: var(--radius-pill);
-}
-/* 透明列上只換文字顏色看不出來，hover 要有一個實際的落點：
-   一顆膠囊色塊從 88% 展開，同時文字提到滿強度。 */
-.nav :is(a, .participation-toggle)::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  border-radius: inherit;
-  background: var(--nav-hover-bg);
-  opacity: 0; transform: scale(.88);
-  transition: opacity .2s ease, transform .3s cubic-bezier(.16, 1, .3, 1);
-}
-.nav :is(a, .participation-toggle):is(:hover, :focus-visible),
-.nav .participation-menu[open] > .participation-toggle {
-  opacity: 1;
-  color: var(--header-fg);
-}
-.nav :is(a, .participation-toggle):is(:hover, :focus-visible)::before,
-.nav .participation-menu[open] > .participation-toggle::before {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.nav :is(a, .participation-toggle).active { color: var(--nav-accent); opacity: 1; }
-/* 目前頁面不靠 hover 也要認得出來 —— 一道細的 flow line，不跟 hover 色塊搶 */
-.nav :is(a, .participation-toggle).active::after {
-  content: ''; position: absolute;
-  left: 16px; right: 16px; bottom: 3px; height: 1px;
-  background: currentColor; opacity: .55;
-}
-.nav a.donate-btn.active { color: var(--ink-900); }
-.nav a.donate-btn.active::after { display: none; }
-.nav .donate-btn {
-  margin-inline: 6px;
-  background: var(--amber-500);
-  border: 1px solid var(--amber-500);
-  color: var(--ink-900);
-  padding: 9px 20px;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  transition: background .2s ease, border-color .2s ease,
-              transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease;
+.nav { display: flex; align-items: center; gap: 16px; }
+.nav-link {
+  --ripple-inner: var(--ripple-nav-inner);
+  --ripple-outer: var(--ripple-nav-outer);
+  --ripple-color: var(--nav-accent);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  opacity: 1;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--header-fg);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-title);
+  white-space: nowrap;
+  transition: color var(--ripple-duration) var(--ripple-easing),
+              border-color var(--ripple-duration) var(--ripple-easing);
 }
-/* 實心鍵自己就是底，不需要 hover 色塊 */
-.nav .donate-btn::before { display: none; }
-.nav .donate-btn:hover {
-  background: var(--amber-400);
-  border-color: var(--amber-400);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(26, 46, 64, .22);
+:where(:root:not([data-touch-input])) .nav-link:focus-visible,
+.nav-link:is([aria-current="page"], .is-current),
+.participation-menu[open] > .nav-link {
+  color: var(--nav-accent);
+  border-color: color-mix(in srgb, var(--nav-accent) 35%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-touch-input])) .nav-link:hover {
+    color: var(--nav-accent);
+    border-color: color-mix(in srgb, var(--nav-accent) 35%, transparent);
+  }
+}
+.nav-link__chevron {
+  transition: transform var(--ripple-duration) var(--ripple-easing);
+}
+.participation-menu[open] .nav-link__chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-link__chevron, .nav-link { transition: none; }
 }
 
 .participation-toggle {
-  display: block;
   list-style: none;
   cursor: pointer;
 }
@@ -663,32 +635,23 @@ body[data-header-theme="dark"]  .logo .logo-light { opacity: 0; }
   margin: 0;
   padding: 0;
 }
-.nav .participation-panel a {
+.participation-panel .link-arrow {
+  --link-color: var(--paper);
+  --ripple-color: var(--amber-400);
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
   padding: 10px 8px;
   font-size: var(--fs-sm);
-  border-radius: 10px;
-  opacity: 1;
 }
-.nav .participation-panel a::before { background: rgba(255, 255, 255, .12); }
-.nav .participation-panel a:focus-visible {
-  outline: 2px solid var(--amber-400);
-  outline-offset: 2px;
-}
-.participation-panel a span { color: var(--amber-400); }
 
 .menu-toggle {
-  display: none; background: transparent; border: 0; padding: 8px;
-  color: var(--header-fg);
-  transition: color .45s cubic-bezier(.16, 1, .3, 1);
+  display: none;
+  padding: 8px;
 }
 @media (max-width: 900px) {
   .header-inner { height: 56px; margin: 8px auto; }
   :root { --header-h: 72px; }
-  .menu-toggle { display: block; }
+  .menu-toggle { display: inline-flex; }
   .nav {
     display: none;
     /* 對齊膠囊（父層是 .header-inner），不要再回到滿版下拉 */
@@ -700,24 +663,21 @@ body[data-header-theme="dark"]  .logo .logo-light { opacity: 0; }
     border-radius: 16px;
     box-shadow: var(--header-shadow);
     flex-direction: column; align-items: stretch;
-    padding: 12px; gap: 2px;
+    padding: 12px; gap: 12px;
     max-height: calc(100dvh - var(--header-h));
     overflow-y: auto;
   }
   .nav.open { display: flex; }
-  .nav :is(a, .participation-toggle) { border-radius: 10px; }
-  .nav :is(a, .participation-toggle).active::after { display: none; }
+  .nav-link { justify-content: flex-start; }
+  .participation-toggle { display: flex; }
   .participation-panel {
+    margin-top: 12px;
     position: static;
     width: 100%;
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 14px;
     border-radius: 12px;
-  }
-  .nav .donate-btn {
-    margin: 4px 0; justify-content: center;
-    border-radius: var(--radius-pill);
   }
 }
 
@@ -995,49 +955,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   font-size: var(--fs-xl); line-height: var(--lh-loose); color: var(--surface-fg-2); opacity: 1;
   margin: 0; max-width: 52ch; font-weight: var(--fw-regular);
 }
-
-/* -----------------------------------------------------------
-   BUTTONS
-   ----------------------------------------------------------- */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 10px;
-  padding: 16px 28px; border-radius: var(--radius-btn); border: 0;
-  font-family: var(--font-zh); font-size: var(--fs-md); font-weight: var(--fw-medium);
-  letter-spacing: var(--ls-cjk);
-  transition: all .25s ease;
-  cursor: pointer;
-}
-.btn-primary {
-  background: var(--amber-500); color: var(--ink-900);
-}
-.btn-primary:hover {
-  background: var(--amber-400); transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(255, 186, 73, .25);
-}
-.btn-ghost {
-  background: rgba(26, 46, 64, .04);
-  color: var(--ink-900);
-  border: 1px solid var(--line-mid);
-}
-.btn-ghost:hover {
-  background: rgba(26, 46, 64, .08);
-  border-color: var(--line-strong);
-}
-.btn-text {
-  font-family: var(--font-en);
-  font-size: var(--fs-md); color: var(--amber-500);
-  padding: 6px 0;
-  border-bottom: 1px solid var(--amber-500);
-  background: transparent;
-  border-radius: 0;
-  transition: all .25s ease;
-}
-.btn-text:hover {
-  color: var(--ink-900); border-color: var(--ink-900);
-}
-.btn .arr { transition: transform .25s ease; }
-.btn:hover .arr { transform: translateX(3px); }
 
 /* -----------------------------------------------------------
    SECTION
@@ -1445,15 +1362,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   font-size: var(--fs-md); line-height: var(--lh-loose);
   color: var(--fg); opacity: .85; font-weight: var(--fw-regular); margin: 0 0 1.4em;
 }
-.feature-text .link {
-  display: inline-flex; align-items: center; gap: 10px;
-  margin-top: 16px; padding: 6px 0;
-  font-family: var(--font-en); font-size: var(--fs-md);
-  color: var(--accent);
-  border-bottom: 1px solid var(--accent);
-  transition: all .25s ease;
-}
-.feature-text .link:hover { color: var(--fg); border-color: var(--fg); }
+.feature-text .link-arrow { margin-top: 16px; padding-block: 6px; }
 
 /* -----------------------------------------------------------
    CTA — 品牌定錨段落（深藍 + 極光由 .section--navy 提供）
@@ -1493,6 +1402,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    變成發亮的極光；footer 仍用平面深藍、不套這個類別。
    ----------------------------------------------------------- */
 .section--navy {
+  --surface-accent: var(--amber-400);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1501,19 +1411,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
 }
 /* 內容墊在光層之上 */
 .section--navy > * { position: relative; z-index: 1; }
-
-/* 在 .section--navy 內的元件變體（首頁 hero 的 ghost button 也是同一套反白配色，見文末） */
-.section--navy .btn-ghost,
-body[data-page="home"] .hero .btn-ghost {
-  background: rgba(255, 255, 255, .06);
-  color: var(--text-on-dark);
-  border: 1px solid var(--hairline-2);
-}
-.section--navy .btn-ghost:hover,
-body[data-page="home"] .hero .btn-ghost:hover {
-  background: rgba(255, 255, 255, .12);
-  border-color: var(--hairline-3);
-}
 
 /* 經文區套到 navy 時的文字色階 */
 .section-verse.section--navy .verse-ref          { color: var(--text-on-dark); }
@@ -1628,16 +1525,19 @@ body[data-page="home"] .hero .btn-ghost:hover {
   font-size: var(--fs-sm); line-height: var(--lh-loose);
   color: rgba(255, 255, 255, .70); max-width: 320px;
 }
-.footer-social { display: flex; gap: 10px; margin-top: 4px; }
+.footer-social { display: flex; gap: 16px; margin-top: 4px; }
 .footer-social a {
+  --ripple-color: var(--amber-400);
   width: 38px; height: 38px; border-radius: var(--radius-round);
   background: rgba(255, 255, 255, .08);
   display: flex; align-items: center; justify-content: center;
-  color: var(--text-on-dark); transition: all .2s ease;
+  color: var(--text-on-dark);
+  --ripple-inner: var(--ripple-compact-inner);
+  --ripple-outer: var(--ripple-compact-outer);
 }
-.footer-social a:hover {
-  background: var(--amber-500); color: var(--ink-900);
-  transform: translateY(-2px);
+.footer-social a:focus-visible { color: var(--amber-400); }
+@media (hover: hover) and (pointer: fine) {
+  .footer-social a:hover { color: var(--amber-400); }
 }
 .footer-col h3 {
   font-family: var(--font-brand); font-weight: var(--fw-medium);
@@ -1652,7 +1552,10 @@ body[data-page="home"] .hero .btn-ghost:hover {
   font-size: var(--fs-sm); color: var(--on-dark-2);
   transition: color .2s ease; cursor: pointer;
 }
-.footer-col a:hover { color: var(--amber-400); }
+.footer-col a:is(:focus-visible, [aria-current="page"]) { color: var(--amber-400); }
+@media (hover: hover) and (pointer: fine) {
+  .footer-col a:hover { color: var(--amber-400); }
+}
 .footer-bottom {
   max-width: 1180px; margin: 32px auto 0;
   display: flex; justify-content: space-between; align-items: center;
@@ -1805,8 +1708,8 @@ body[data-page="home"] .hero .btn-ghost:hover {
   text-align: left; color: inherit;
   font-family: inherit;
   cursor: pointer;
-  transition: background 220ms ease, border-color 220ms ease,
-              transform 220ms ease, box-shadow 220ms ease;
+  --ripple-inner: var(--ripple-compact-inner);
+  --ripple-outer: var(--ripple-compact-outer);
 }
 /* Amber icon badge：圓/方形琥珀色徽章底，跨卡片與社群 icon 共用配色 */
 .guide-card .icon, .contact-card .icon, .social-circles a {
@@ -1820,15 +1723,17 @@ body[data-page="home"] .hero .btn-ghost:hover {
   width: 44px; height: 44px; flex-shrink: 0;
   border-radius: var(--radius-icon);
 }
-.guide-card:hover,
-.guide-card:focus-visible,
-.contact-card:hover,
-.contact-card:focus-visible {
+.guide-card {
+  transition: background 220ms ease, border-color 220ms ease,
+              transform 220ms ease, box-shadow 220ms ease;
+}
+.guide-card:focus-visible {
+  outline: 2px solid var(--surface-accent);
+  outline-offset: 2px;
   background: rgba(255, 255, 255, .82);
   border-color: rgba(255, 186, 73, .55);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .18);
-  outline: none;
 }
 .guide-card.is-selected {
   background: rgba(255, 255, 255, .82);
@@ -1870,12 +1775,20 @@ body[data-page="home"] .hero .btn-ghost:hover {
   margin-top: 0;
   transition: opacity 200ms ease, max-height 260ms ease, margin-top 200ms ease;
 }
-.guide-card:hover .helper,
 .guide-card:focus-visible .helper,
 .guide-card.is-selected .helper {
   opacity: .78;
   max-height: 48px;
   margin-top: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .guide-card:hover {
+    background: rgba(255, 255, 255, .82);
+    border-color: rgba(255, 186, 73, .55);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .18);
+  }
+  .guide-card:hover .helper { opacity: .78; max-height: 48px; margin-top: 6px; }
 }
 /* Touch devices have no hover — show the helper for the selected card only,
    and keep the resting cards compact-but-centered. */
@@ -1909,18 +1822,13 @@ body[data-page="home"] .hero .btn-ghost:hover {
   font-size: var(--fs-xl); color: var(--fg); margin: 0 0 12px;
   letter-spacing: var(--ls-cjk); line-height: var(--lh-title);
 }
-.social-circles { display: flex; gap: 12px; }
+.social-circles { display: flex; gap: 16px; }
 .social-circles a {
   width: 42px; height: 42px;
   border-radius: var(--radius-round);
-  transition: background 200ms ease, color 200ms ease,
-              border-color 200ms ease, transform 200ms ease;
-}
-.social-circles a:hover {
-  background: var(--amber-500);
-  color: #fff;
-  border-color: var(--amber-500);
-  transform: translateY(-2px);
+  color: var(--surface-accent);
+  --ripple-inner: var(--ripple-compact-inner);
+  --ripple-outer: var(--ripple-compact-outer);
 }
 
 /* -----------------------------------------------------------
@@ -2292,19 +2200,6 @@ body[data-page="give"] .budget h3 { margin-bottom: 18px; }
 .remit-note b { color: var(--ink-900); font-weight: var(--fw-bold); }
 
 .pay-cta { margin-top: 4px; align-self: flex-start; }
-/* Give 頁的 .btn-text 跟著 data-surface 走。
-   原本寫死 ink-800 是為了白卡上的對比；卡片拿掉之後，深藍字會
-   直接消失在深藍底上，所以改吃 --surface-accent（深底 Amber /
-   淺底 Mineral 700），翻面時不用再逐條改。 */
-body[data-page="give"] .btn.btn-text {
-  color: var(--surface-accent);
-  border-bottom-color: var(--surface-accent);
-}
-body[data-page="give"] .btn.btn-text:hover {
-  color: var(--surface-fg);
-  border-bottom-color: var(--surface-fg);
-}
-
 /* ---- 匯款＋表單合併卡：步驟 / 選項 標記 ---- */
 /* ---- 步驟軌道：step 1 → step 2 之間畫一條垂直連接線 ---- */
 .give-track {
@@ -2396,6 +2291,8 @@ body[data-page="give"] .btn.btn-text:hover {
 
 /* 深流：整頁固定深色連續漸層場，內容在其上滾動 */
 body[data-page="home"] {
+  --surface-accent: var(--amber-400);
+  --surface-fg: var(--home-text-1);
   background:
     radial-gradient(60vw 60vw at 20% 12%, var(--home-glow-amber), transparent 60%),
     radial-gradient(70vw 70vw at 82% 68%, var(--home-glow-sky), transparent 62%),
@@ -2461,17 +2358,6 @@ body[data-page="home"] .feature-text h2.amber { color: var(--home-text-1); }
 body[data-page="home"] .feature-text h2 em,
 body[data-page="home"] .feature-text h2.amber em { color: var(--amber-400); }
 body[data-page="home"] .feature-text p { color: var(--home-text-2); }
-body[data-page="home"] .feature-text .link,
-body[data-page="home"] .feature-text .link.amber {
-  color: var(--amber-400);
-  border-color: rgba(242, 195, 107, .55);
-}
-body[data-page="home"] .feature-text .link:hover {
-  color: var(--amber-300); border-color: var(--amber-300);
-}
-
-/* Ghost button on 深流：已與 .section--navy .btn-ghost 合併在該規則區塊 */
-
 /* .section--navy 內建 ink-900 底 + 極光，在深流上照常運作，無需覆寫 */
 
 /* Public resource and housing listings */
