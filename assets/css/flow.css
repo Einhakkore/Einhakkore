@@ -276,6 +276,22 @@ body[data-flow="sections"] {
   clip-path: url(#flow-clip-wave);
 }
 
+[data-flow-mask="01-spring"] { --flow-image-mask: url("../partials/01-spring.svg"); }
+[data-flow-mask="02-embrace"] { --flow-image-mask: url("../partials/02-embrace.svg"); }
+[data-flow-mask="03-stream"] { --flow-image-mask: url("../partials/03-stream.svg"); }
+[data-flow-mask="04-pool"] { --flow-image-mask: url("../partials/04-pool.svg"); }
+[data-flow-mask="05-dew"] { --flow-image-mask: url("../partials/05-dew.svg"); }
+[data-flow-mask="06-confluence"] { --flow-image-mask: url("../partials/06-confluence.svg"); }
+[data-flow-mask="07-current"] { --flow-image-mask: url("../partials/07-current.svg"); }
+[data-flow-mask="08-shore"] { --flow-image-mask: url("../partials/08-shore.svg"); }
+
+/* 外部 SVG 遮罩由圖組指定，預設沿用直式相框。 */
+.flow-figure--mask .flow-figure__frame {
+  aspect-ratio: var(--flow-figure-ratio, 3 / 4);
+  -webkit-mask: var(--flow-image-mask) center / 100% 100% no-repeat;
+  mask: var(--flow-image-mask) center / 100% 100% no-repeat;
+}
+
 .flow-figure figcaption {
   margin-top: 20px;
   font-family: var(--font-en);

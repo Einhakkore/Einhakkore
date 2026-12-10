@@ -114,7 +114,7 @@
             </div>
             <div class="admin-cell-actions">
               <button class="btn btn-primary" type="submit">儲存</button>
-              <button class="btn btn-ghost" type="button" id="btnCancelResourceField">取消</button>
+              <button class="btn btn-secondary" type="button" id="btnCancelResourceField">取消</button>
             </div>
           </fieldset>
           <p id="resourceFieldStatus" role="status" hidden></p>
@@ -134,7 +134,7 @@
           </fieldset>
           <p class="admin-public-help" id="listingSaveHelp">「儲存」會將資料保留為未發布。</p>
           <div class="admin-form-actions" aria-describedby="listingSaveHelp">
-            <button class="btn btn-ghost" id="btnCancelListing" type="button">取消</button>
+            <button class="btn btn-secondary" id="btnCancelListing" type="button">取消</button>
             <button class="btn" id="btnSaveListing" type="submit">儲存</button>
             <button class="btn btn-primary" id="btnPublishListing" type="submit">儲存並發布</button>
           </div>
@@ -697,11 +697,11 @@
         </div>
         <div class="admin-cell-actions">
           ${field.removed
-            ? `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="restore">恢復</button>`
-            : `<button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="up" aria-label="將${esc(field.label)}往前移"${index === 0 ? " disabled" : ""}>↑</button>
-              <button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="down" aria-label="將${esc(field.label)}往後移"${index === active.length - 1 ? " disabled" : ""}>↓</button>
-              <button class="btn btn-ghost" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
-              ${field.key !== titleField ? `<button class="btn btn-ghost admin-delete-btn" type="button" data-key="${esc(field.key)}" data-field-action="remove">移除</button>` : ""}`}
+            ? `<button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="restore">恢復</button>`
+            : `<button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="up" aria-label="將${esc(field.label)}往前移"${index === 0 ? " disabled" : ""}>↑</button>
+              <button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="down" aria-label="將${esc(field.label)}往後移"${index === active.length - 1 ? " disabled" : ""}>↓</button>
+              <button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
+              ${field.key !== titleField ? `<button class="btn btn-secondary admin-delete-btn" type="button" data-key="${esc(field.key)}" data-field-action="remove">移除</button>` : ""}`}
         </div>
       </li>`;
     }).join("");
@@ -1181,7 +1181,7 @@
           data-action="publication" data-id="${esc(row.id)}" aria-haspopup="dialog" aria-label="管理 ${esc(name)}的發布設定，目前${row.published ? "已發布" : "未發布"}">
           <span class="admin-publish-icon" aria-hidden="true">${row.published ? "✓" : "–"}</span>${row.published ? "已發布" : "未發布"}</button></td>
         <td class="admin-row-actions" data-label="操作">
-          <button class="btn btn-ghost admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}" aria-label="刪除 ${esc(name)}">刪除</button>
+          <button class="btn btn-secondary admin-delete-btn" type="button" data-action="delete" data-id="${esc(row.id)}" aria-label="刪除 ${esc(name)}">刪除</button>
         </td></tr>`;
     }).join("");
   }
