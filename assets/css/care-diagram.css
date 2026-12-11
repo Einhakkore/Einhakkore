@@ -5,10 +5,12 @@
 }
 
 .care-network__inner {
+  max-width: 1240px;
   margin: 0 auto;
 }
 
 .care-network__heading {
+  max-width: 680px;
   margin: 0 auto 56px;
   text-align: center;
 }

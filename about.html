@@ -112,6 +112,7 @@
     .scr-hero__content {
       position: relative;
       z-index: 3;
+      max-width: 960px;
       width: 100%;
       text-align: center;
       color: var(--text-on-dark, #FFFFFF);
@@ -128,6 +129,7 @@
     }
     .scr-hero__sub {
       margin: 40px auto 0;
+      max-width: 640px;
       font-size: var(--fs-xl);
       line-height: var(--lh-loose);
       color: var(--surface-fg-2);
@@ -159,6 +161,14 @@
     }
 
     /* ---------- 深底上的 section head 補色 ---------- */
+    .wrap { max-width: 1280px; }
+    .section-head { max-width: 46ch; }
+    .section-head .lead,
+    .section-head--on-dark > p { max-width: 60ch; }
+    .footer-inner,
+    .footer-bottom { max-width: 1180px; }
+    .footer-brand p { max-width: 320px; }
+
     .section-head--on-dark .section-eyebrow { color: var(--surface-accent); }
     .section-head--on-dark .section-num     { opacity: .85; }
 
@@ -196,6 +206,7 @@
       display: grid;
       grid-template-columns: 35% minmax(0, 65%);
       gap: clamp(32px, 5vw, 72px);
+      max-width: 1080px;
       margin: 0 auto;
       align-items: start;
     }
@@ -367,6 +378,7 @@
       line-height: var(--lh-loose);
       color: var(--surface-fg-2);
       margin: 0;
+      max-width: 54ch;
     }
 
     /* ---------- 具體實踐：展開 ---------- */
@@ -487,9 +499,10 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 28px;
+      max-width: 980px;
       margin: 0 auto;
     }
-    @media (} }
+    @media (max-width: 820px) { .team-grid { grid-template-columns: 1fr; } }
 
     /* 人物卡：不放照片，用字母印記 + 一段「為什麼投入」的自述 */
     .person-card {
@@ -528,7 +541,7 @@
     }
     .quote-mark--open  { margin-bottom: 14px; }
     .quote-mark--close { margin-top: 18px; text-align: right; }
-    @media (} }
+    @media (max-width: 640px) { .person-card { padding: 28px 0 0; } }
 
     /* 團隊規模 —— 數據列 */
     /* 團隊規模：四個數字一排，無框無底，直接落在漸層背景上 */
@@ -536,6 +549,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
+      max-width: 620px;
       margin: 0 auto 64px;
     }
     .stat-cell { text-align: center; }
@@ -567,6 +581,7 @@
       display: flex;
       flex-direction: column;
       gap: clamp(56px, 8vw, 88px);
+      max-width: 1020px;
       margin: 0 auto;
     }
     .net-block__head {
@@ -590,6 +605,7 @@
     .net-block__note {
       font-size: var(--fs-md); line-height: var(--lh-loose);
       color: var(--surface-fg-2);
+      max-width: 60ch;
       margin: 0 0 28px;
     }
     .net-actions {
@@ -636,8 +652,8 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: clamp(14px, 2vw, 28px);
     }
-    @media (} }
-    @media (} }
+    @media (max-width: 1000px) { .field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     /* 不做成「圓角卡片 + icon」：拿掉外框與底色，讓水滴形的照片自己當主體，
        名稱與人數掛在照片下方。形狀的辨識度取代了框線的分隔功能。 */
@@ -712,6 +728,7 @@
     .host-copy__desc {
       font-size: var(--fs-md); line-height: var(--lh-loose);
       color: var(--surface-fg-2);
+      max-width: 36ch;
       margin: 0;
       min-width: 0;
     }
@@ -760,6 +777,7 @@
        自己宣告了固定的 palette，深底不會再飄，可以直接用淺色文字。
        ============================================================ */
     .org-panel {
+      max-width: 860px;
       margin: 0 auto;
       padding: 0;
       background: none;
@@ -842,7 +860,7 @@
       /* 轉亮的漸層現在由 [data-surface]::before 統一處理，
          這裡再畫一層會變成兩次轉場、出現色帶。 */
     }
-    .about-cta__wrap { margin: 0 auto; position: relative; }
+    .about-cta__wrap { max-width: 720px; margin: 0 auto; position: relative; }
     /* 點綴色用全站在淺底上慣用的 --amber-700（section-eyebrow、newsletter-label
        等淺色頁面元件都是這支） */
     /* 轉亮的收尾段：金色在淺底上當不了文字，標籤走 Mineral，
@@ -932,6 +950,7 @@
       font-size: var(--fs-md);
       line-height: var(--lh-loose);
       color: var(--surface-fg-2);
+      max-width: 46ch;
       margin: 0;
       padding-top: 24px;
       border-top: 1px solid var(--surface-line);
@@ -966,6 +985,10 @@
        所以這裡退回 pretty（覆寫全站 h3 的 balance）。 */
     .vision__title { text-wrap: pretty; }
 
+    /* TEAM 的導言是兩個完整句子（中間有 br-desktop）。
+       46ch 的量測會讓第一句剛好多出兩個字掉到下一行（「…一起服／事。」），
+       把這一段的量測放寬到放得下一整句，句子就不會被切開。 */
+    .section-team .section-head { max-width: 54ch; }
 
     /* 窄螢幕的 vision panel：56px 的左右內距會把可讀寬度吃到只剩
        ~9 個字一行，段落因此頻繁跳行。把內距收掉一半換回閱讀寬度。 */
