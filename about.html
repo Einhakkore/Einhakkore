@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>關於我們 · 隱哈歌利 En-hakkore</title>
-  <meta name="description" content="認識隱哈歌利 En-hakkore：我們的起源與異象、三個關鍵承諾、核心同工、專業夥伴與合作教會網絡，以及組織資訊與加入方式。">
+  <meta name="description" content="認識隱哈歌利 En-hakkore：我們的起源與異象、三個關鍵承諾、核心同工、專業夥伴與合作夥伴網絡，以及組織資訊與加入方式。">
   <meta name="theme-color" content="#1a2e40">
   <meta name="robots" content="index,follow">
   <link rel="icon" href="assets/img/favicon.png">
@@ -172,28 +172,31 @@
     .section-head--on-dark .section-eyebrow { color: var(--surface-accent); }
     .section-head--on-dark .section-num     { opacity: .85; }
 
+    .vision-statement {
+      padding-inline: clamp(24px, 5vw, 80px);
+    }
+    .vision-statement .section-head {
+      max-width: none;
+      margin-bottom: 0;
+    }
+    .vision-statement .section-head .lead {
+      max-width: none;
+    }
+    .vision-statement .section-head > .section-eyebrow,
+    .section-vision .section-head > .section-eyebrow {
+      font-size: var(--fs-sm);
+      margin: 0 0 24px;
+    }
+    .vision-statement .section-head > .section-eyebrow {
+      width: fit-content;
+      margin-inline: auto;
+      text-align: center;
+    }
+
     /* ---------- Card fade in ---------- */
     .scr-fade {
       opacity: 0;
       transform: translate3d(0, 40px, 0);
-    }
-
-    /* ---------- 區塊標題下的金色細線（vision / team / org 共用） ----------
-       由 initSectionLines() 對 [data-team-line] 做 scaleX 0 → 1。 */
-    .section-title-line {
-      display: block;
-      width: 120px;
-      height: 1px;
-      margin: 20px 0 28px;
-      background: linear-gradient(
-        90deg, transparent,
-        var(--amber-500) 20%,
-        var(--amber-500) 80%,
-        transparent
-      );
-      transform: scaleX(0);
-      transform-origin: center;
-      opacity: 0;
     }
 
     /* ============================================================
@@ -493,7 +496,11 @@
     /* ============================================================
        SECTION 1 · OUR TEAM
        ============================================================ */
-    .section-team .section-head { margin-bottom: 56px; }
+    .section-team .section-head {
+      max-width: none;
+      margin: 0 auto 56px;
+      text-align: center;
+    }
 
     .team-grid {
       display: grid;
@@ -543,25 +550,48 @@
     .quote-mark--close { margin-top: 18px; text-align: right; }
     @media (max-width: 640px) { .person-card { padding: 28px 0 0; } }
 
-    /* 團隊規模 —— 數據列 */
-    /* 團隊規模：四個數字一排，無框無底，直接落在漸層背景上 */
-    .stat-row {
+    /* 網絡規模：三個數字並排，無框無底，直接落在漸層背景上 */
+    .network-overview {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      max-width: 620px;
-      margin: 0 auto 64px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 80px);
+      max-width: 1020px;
+      margin: 0 auto clamp(56px, 8vw, 88px);
+    }
+    .network-overview__content { grid-column: 1; grid-row: 1; }
+    .network-overview__content .section-head { margin: 0; }
+    .stat-row {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 8px;
+      margin: 0;
     }
     .stat-cell { text-align: center; }
+    .stat-cell__link {
+      display: grid;
+      grid-template-columns: max-content 18px;
+      align-items: center;
+      justify-content: center;
+      column-gap: 8px;
+      row-gap: 14px;
+      color: var(--surface-fg);
+      text-decoration: none;
+    }
+    .stat-cell__link .stat-cell__num { grid-column: 1 / -1; }
+    .stat-cell__link:hover,
+    .stat-cell__link:focus-visible { color: var(--surface-accent); }
     .stat-cell__num {
       font-family: var(--font-en); font-weight: var(--fw-regular);
       font-size: var(--fs-5xl); line-height: var(--lh-flat);
       color: var(--surface-accent);
       font-variant-numeric: tabular-nums;
     }
-    @media (max-width: 560px) {
-      .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
-    }
+    .stat-cell__link .stat-cell__num .unit { transition: color .2s ease; }
+    .stat-cell__link:hover .stat-cell__num .unit,
+    .stat-cell__link:focus-visible .stat-cell__num .unit { color: var(--surface-accent); }
     .stat-cell__num .unit {
       font-family: var(--font-zh); font-style: normal;
       font-size: var(--fs-md); letter-spacing: var(--ls-wide);
@@ -573,10 +603,35 @@
       font-size: var(--fs-sm); letter-spacing: var(--ls-label);
       color: var(--surface-fg-2);
     }
+    .stat-cell__label--link {
+      margin: 0;
+    }
+    .stat-cell__arrow {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: var(--surface-accent);
+      --ripple-inner: var(--ripple-arrow-inner);
+      --ripple-outer: var(--ripple-arrow-outer);
+    }
 
     /* ============================================================
        SECTION 2 · OUR NETWORK
        ============================================================ */
+    .team-network-transition {
+      padding-block: clamp(32px, 6vw, 64px);
+      text-align: center;
+    }
+    .team-network-transition p {
+      margin-block: 0;
+      font-family: var(--font-brand);
+      font-size: var(--fs-2xl);
+      line-height: var(--lh-heading);
+      color: var(--surface-fg);
+    }
     .net-stack {
       display: flex;
       flex-direction: column;
@@ -584,11 +639,19 @@
       max-width: 1020px;
       margin: 0 auto;
     }
+    #network-resources + #network-housing,
+    #network-housing + #network-churches {
+      margin-block-start: clamp(48px, 8vw, 96px);
+    }
     .net-block__head {
       display: flex; align-items: baseline; gap: 18px;
       flex-wrap: wrap;
       margin-bottom: 20px;
       padding-bottom: 18px;
+    }
+    #network-churches .net-block__head {
+      justify-content: center;
+      text-align: center;
     }
     .net-block__en {
       font-family: var(--font-en);
@@ -610,7 +673,11 @@
     }
     .net-actions {
       margin-top: 32px;
-      display: flex; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px 24px;
     }
     /* 合作差會、教會：桌機一排 5 格；手機改成可左右滑動的橫列（見 Mobile） */
     .logo-wall {
@@ -732,10 +799,10 @@
       margin: 0;
       min-width: 0;
     }
-    /* 數字用專業夥伴那一套（英文字體、金色、大字），單位小字收在數字下方 */
+    /* 數字用專業夥伴那一套（英文字體、金色、大字），單位說明接在同一行 */
     .host-stat {
       flex: none;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      display: flex; align-items: baseline; gap: 8px;
       margin: 0;
     }
     .host-stat b {
@@ -763,6 +830,11 @@
         row-gap: 36px;
       }
       .host-figure { max-width: 300px; justify-self: center; }
+      .host-detail {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+      }
     }
 
     /* ============================================================
@@ -839,11 +911,11 @@
 
     .section-team { padding-block-end: clamp(48px, 6vw, 80px); }
     .section-org { padding-block-start: clamp(48px, 6vw, 80px); }
-    @media (min-width: 1001px) {
-      .host-figure { inset-block-start: clamp(84px, 8vw, 120px); }
-      .section-org .section-head { margin-inline-start: 46%; }
+    .section-org .section-head {
+      max-width: none;
+      margin-inline: auto;
+      text-align: center;
     }
-
     /* INFORMATION 的標題還在深底區，維持反白 */
     .section-org .section-head h2 { color: var(--surface-fg); }
 
@@ -931,14 +1003,22 @@
       color: var(--surface-accent);
       margin-bottom: clamp(20px, 3vw, 36px);
     }
+    .spring-figure__title {
+      font-family: var(--font-brand);
+      font-weight: var(--fw-semibold);
+      font-size: clamp(28px, 3.4vw, 44px);
+      line-height: var(--lh-heading);
+      color: var(--surface-fg);
+      margin: 0 0 16px;
+    }
     .spring-figure__quote {
       font-family: var(--font-brand);
       font-weight: var(--fw-medium);
-      font-size: var(--fs-5xl);
+      font-size: var(--fs-4xl);
       line-height: var(--lh-title);
       letter-spacing: var(--ls-cjk);
       color: var(--surface-fg);
-      margin: 0 0 clamp(24px, 3vw, 40px);
+      margin: 0;
     }
     /* 逐行分割會把 <br><br> 之間的空行切成一個空的 .scr-line，
        空元素沒有內容就沒有高度，作者要的那一行空白會消失。補一個
@@ -946,14 +1026,14 @@
     .spring-figure__quote .scr-line:empty::after { content: "\00a0"; }
     /* 經文的字級收斂寫在下面的 720px 區塊裡（見 .spring-figure__quote）。 */
 
-    .spring-figure__note {
+    .spring-figure__note,
+    .spring-figure__citation {
       font-size: var(--fs-md);
+    }
+    .spring-figure__note {
       line-height: var(--lh-loose);
       color: var(--surface-fg-2);
-      max-width: 46ch;
-      margin: 0;
-      padding-top: 24px;
-      border-top: 1px solid var(--surface-line);
+      margin: 0 0 clamp(24px, 3vw, 40px);
     }
     @media (max-width: 900px) {
       .spring-figure { padding: 64px 0 88px; }
@@ -985,11 +1065,6 @@
        所以這裡退回 pretty（覆寫全站 h3 的 balance）。 */
     .vision__title { text-wrap: pretty; }
 
-    /* TEAM 的導言是兩個完整句子（中間有 br-desktop）。
-       46ch 的量測會讓第一句剛好多出兩個字掉到下一行（「…一起服／事。」），
-       把這一段的量測放寬到放得下一整句，句子就不會被切開。 */
-    .section-team .section-head { max-width: 54ch; }
-
     /* 窄螢幕的 vision panel：56px 的左右內距會把可讀寬度吃到只剩
        ~9 個字一行，段落因此頻繁跳行。把內距收掉一半換回閱讀寬度。 */
     @media (max-width: 560px) {
@@ -1004,6 +1079,7 @@
        （字級這時已經被 5.5vw 壓到 18px 上下，不能再靠縮字解決）。 */
     @media (max-width: 360px) {
       .vision__panel { padding-inline: 16px; }
+      .stat-cell__label { font-size: 12px; }
     }
 
     /* ---------- 無動畫保底 ----------
@@ -1019,10 +1095,6 @@
       opacity: 1 !important;
       transform: none !important;
     }
-    html.no-anim .section-title-line {
-      opacity: 1 !important;
-      transform: scaleX(1) !important;
-    }
 
     /* ---------- prefers-reduced-motion ----------
        換章節、展開這些是「狀態改變」，不能關掉，只把時間收到接近 0：
@@ -1031,7 +1103,6 @@
       .parallax-deco { display: none; }
       .scr-line, .scr-fade { transform: none !important; opacity: 1 !important; }
       .scr-hero__sub { opacity: 1 !important; }
-      .section-title-line { transform: scaleX(1) !important; opacity: 1 !important; }
       .vision__chapter,
       .vision__chapter-bar,
       .vision__panel,
@@ -1054,8 +1125,22 @@
       /* 經文每一行都是一個完整句讀（由 <br> 定義）。字級若固定在 28px，
          最長的那一句在 400px 以下會多出一兩個字掉到下一行，把「裂開」
          切成兩半；讓字級跟著視窗縮，整句就留得住。 */
-      .spring-figure__quote { font-size: clamp(22px, 6.6vw, 28px); }
+      .spring-figure__quote { font-size: clamp(20px, 5.8vw, 25px); }
       .net-block h3      { font-size: var(--fs-3xl); }
+      .network-overview { grid-template-columns: 1fr; gap: 40px; }
+      .network-overview__content,
+      .stat-row { grid-column: 1; }
+      .network-overview__content { grid-row: 1; }
+      .stat-row { grid-row: 2; }
+      .stat-cell__link {
+        grid-template-columns: minmax(0, 1fr) 14px;
+        column-gap: 2px;
+      }
+      .stat-cell__arrow {
+        width: 14px;
+        height: 14px;
+      }
+      .stat-cell__num .unit { margin-left: 4px; }
       /* 合作 logo 改成左右滑動：延伸到視窗兩側（抵銷 .wrap 的左右留白），
          露出第三格的一角，暗示還能往右滑 */
       .logo-wall {
@@ -1075,7 +1160,7 @@
       }
       .about-cta h2     { font-size: var(--fs-4xl); }
       .person-card__name { font-size: var(--fs-3xl); }
-      .stat-cell__num    { font-size: var(--fs-4xl); }
+      .stat-cell__num    { font-size: var(--fs-3xl); }
       .about-cta {
         padding-top: clamp(160px, 22vh, 220px);
       }
@@ -1144,6 +1229,7 @@
     <div class="scr-hero__content">
       <h1 class="scr-hero__title" data-split-lines>我們是誰，<br class="br-mobile">為什麼在這裡</h1>
       <p class="scr-hero__sub" data-hero-fade>從陪伴、資源連結到接待，<br class="br-mobile">我們留在後方，成為關顧網絡。</p>
+      <p class="scr-hero__sub" data-hero-fade>隱哈歌利致力於跨文化工人及其家庭的關顧，透過陪伴、專業資源連結與接待，串聯後方的支持力量，讓前線工人在不同的生命階段，都能獲得適切的支持。</p>
     </div>
 
   </section>
@@ -1163,8 +1249,9 @@
       </figure>
       <div class="spring-figure__aside">
         <div class="spring-figure__eyebrow" data-scr-fade>起源與異象</div>
-        <p class="spring-figure__quote" data-split-lines>神就使利希的窪處裂開，<br>有水從其中湧出來。<br>參孫喝了精神復原。<br>因此那泉名叫隱哈歌利。<br><br>—士師記15:19</p>
-        <p class="spring-figure__note" data-scr-fade>我們相信宣教路上使工人枯竭的不是不夠努力，<br class="br-desktop">而是無人懂他們的心聲和處境。</p>
+        <h2 class="spring-figure__title">一處使生命重新得力的泉源</h2>
+        <p class="spring-figure__note" data-scr-fade>隱哈歌利以這處泉源為名，期盼在工人疲憊、乾渴的時刻，成為一處可以安歇、獲得支持、重新得力的地方。</p>
+        <p class="spring-figure__quote" data-split-lines>神就使利希的窪處裂開，<br>有水從其中湧出來。<br>參孫喝了精神復原。<br>因此那泉名叫隱哈歌利。<br><br><span class="spring-figure__citation">—士師記15:19</span></p>
       </div>
     </div>
   </section>
@@ -1172,13 +1259,21 @@
   <!-- 轉場：裂 —— 一條線在中央斷開、錯位成上下兩支（士 15:19「窪處裂開」） -->
   <div data-flow-divider="rift"></div>
 
+  <section class="section vision-statement" aria-labelledby="vision-statement-title" data-surface="dark" data-flow-palette="#101D29 | #16273A | rgba(49,87,213,.22) | 14% 78%">
+    <hgroup class="section-head section-head--center section-head--on-dark">
+      <p class="section-eyebrow">我們的異象</p>
+      <h2 id="vision-statement-title">讓每一位跨文化工人，都能帶著熱忱，<br>身心靈健康地走在服事神的道路上。</h2>
+      <p class="lead">我們相信，宣教使命需要前線與後方共同承擔。當關顧成為宣教文化的一部分，每一位工人都能在被理解、被支持的環境中持續前行。</p>
+    </hgroup>
+  </section>
+
   <!-- ============================ OUR VISION ============================ -->
   <section class="section section-vision" id="vision" data-surface="dark" data-flow-palette="#101D29 | #16273A | rgba(49,87,213,.22) | 14% 78%">
     <div class="wrap">
       <hgroup class="section-head section-head--on-dark">
-        <div class="section-num" data-scr-fade>OUR VISION</div>
-        <h2 data-split-lines><em>3</em>個關鍵承諾</h2>
-        <span class="section-title-line" data-team-line aria-hidden="true"></span>
+        <p class="section-eyebrow" data-scr-fade>我們的使命與行動</p>
+        <h2 data-split-lines>我們如何實踐關顧</h2>
+        <p class="lead" data-scr-fade>透過倡議、資源整合與關顧媒合，我們致力於建立一個更健康、具同理心的宣教生態，讓後方的支持能真正抵達有需要的工人。</p>
       </hgroup>
 
       <!-- .vision-track 比它裡面 sticky 的內容高出 (章數-1) × dwell，
@@ -1427,34 +1522,13 @@
     </div>
   </section>
 
-  <!-- ============================ TEAM & NETWORK · 我們的團隊 ============================ -->
+  <!-- ============================ OUR TEAM · 我們的團隊 ============================ -->
   <section class="section section-team" id="team" data-scene="team" data-surface="dark" data-flow-palette="#101D29 | #16273A | rgba(49,87,213,.22) | 14% 78%">
     <div class="wrap">
       <hgroup class="section-head section-head--on-dark">
-        <div class="section-num" data-scr-fade>TEAM &amp; NETWORK</div>
+        <div class="section-num" data-scr-fade>OUR TEAM</div>
         <h2 data-split-lines>我們的團隊</h2>
-        <p class="lead" data-split-lines><span class="kw">隱哈歌利</span>目前由兩位核心同工推動，並與各領域的專業夥伴一起服事。<br class="br-desktop">我們人不多，但盡量把每一次陪伴做得踏實、可被信任。</p>
       </hgroup>
-
-      <!-- 團隊規模 —— 數字由頁面底部的 ABOUT_FACTS 統一渲染 -->
-      <div class="stat-row" data-scr-fade aria-label="團隊規模">
-        <div class="stat-cell">
-          <div class="stat-cell__num"><span data-fact="coreTeam">—</span><span class="unit">位</span></div>
-          <div class="stat-cell__label">核心同工</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-cell__num"><span data-fact="proPartners">—</span><span class="unit">位</span></div>
-          <div class="stat-cell__label">專業夥伴</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-cell__num"><span data-fact="churches">—</span><span class="unit">間</span></div>
-          <div class="stat-cell__label">合作教會</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-cell__num"><span data-fact="hosting">—</span><span class="unit">戶</span></div>
-          <div class="stat-cell__label">住宿資源</div>
-        </div>
-      </div>
 
       <div class="team-grid">
         <article class="person-card" data-scr-fade>
@@ -1478,58 +1552,58 @@
         </article>
       </div>
 
+    </div>
+  </section>
+
+  <div class="team-network-transition" data-surface="dark">
+    <p class="wrap">關顧的力量，不只來自我們兩個人，更來自每一位願意同行的夥伴。</p>
+  </div>
+
+  <!-- ============================ OUR NETWORK · 我們的網絡 ============================ -->
+  <section class="section section-network" id="network" data-surface="dark" data-flow-palette="#101D29 | #16273A | rgba(49,87,213,.22) | 14% 78%">
+    <div class="wrap">
+      <div class="network-overview">
+        <div class="network-overview__content">
+          <hgroup class="section-head section-head--on-dark">
+            <div class="section-num" data-scr-fade>OUR NETWORK</div>
+            <h2 data-split-lines>我們的網絡</h2>
+          </hgroup>
+        </div>
+        <!-- 網絡規模 —— 數字由頁面底部的 ABOUT_FACTS 統一渲染 -->
+        <div class="stat-row" data-scr-fade aria-label="網絡規模">
+          <div class="stat-cell">
+            <a class="stat-cell__link link-arrow" href="#network-resources">
+              <span class="stat-cell__num"><span data-fact="proPartners">—</span><span class="unit">位</span></span>
+              <span class="stat-cell__label stat-cell__label--link">專業夥伴</span>
+              <span class="stat-cell__arrow link-arrow__icon" aria-hidden="true"><svg class="arr" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span>
+            </a>
+          </div>
+          <div class="stat-cell">
+            <a class="stat-cell__link link-arrow" href="#network-housing">
+              <span class="stat-cell__num"><span data-fact="hosting">—</span><span class="unit">戶</span></span>
+              <span class="stat-cell__label stat-cell__label--link">住宿資源</span>
+              <span class="stat-cell__arrow link-arrow__icon" aria-hidden="true"><svg class="arr" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span>
+            </a>
+          </div>
+          <div class="stat-cell">
+            <a class="stat-cell__link link-arrow" href="#network-churches">
+              <span class="stat-cell__num"><span data-fact="churches">—</span><span class="unit">間</span></span>
+              <span class="stat-cell__label stat-cell__label--link">合作夥伴</span>
+              <span class="stat-cell__arrow link-arrow__icon" aria-hidden="true"><svg class="arr" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
       <div class="net-stack">
 
-        <!-- A · 合作差會、教會 -->
-        <section class="net-block" data-scr-fade>
-          <div class="net-block__head">
-            <h3>合作差會、教會</h3>
-            <span class="net-block__en">CHURCHES &amp; AGENCIES</span>
-          </div>
-
-          <!-- 依英文名稱排序。每個 logo 兩張圖、裁切框相同：
-               <name>.png 白色透明底（平常顯示）、<name>-color.png 原本配色（hover 顯示）。
-               FortuneLink 原本就是白色，只有一張。 -->
-          <ul class="logo-wall" aria-label="合作差會與教會">
-            <li class="logo-wall__item" style="--pad-y: 26%; --pad-x: 12%;">
-              <span class="logo-wall__media">
-                <img class="logo-wall__mono" src="assets/img/partners/fortunelink.png" alt="富達聯億 FortuneLink" width="720" height="341" loading="lazy" decoding="async">
-              </span>
-            </li>
-            <li class="logo-wall__item" style="--pad-y: 12%;">
-              <span class="logo-wall__media">
-                <img class="logo-wall__mono" src="assets/img/partners/hao-xiang-coffee.png" alt="豪享咖啡 Hao Xiang Coffee" width="720" height="719" loading="lazy" decoding="async">
-                <img class="logo-wall__color" src="assets/img/partners/hao-xiang-coffee-color.png" alt="" aria-hidden="true" width="720" height="719" loading="lazy" decoding="async">
-              </span>
-            </li>
-            <li class="logo-wall__item" style="--pad-y: 26%; --pad-x: 16%;">
-              <span class="logo-wall__media">
-                <img class="logo-wall__mono" src="assets/img/partners/move.png" alt="MOVE" width="720" height="367" loading="lazy" decoding="async">
-                <img class="logo-wall__color" src="assets/img/partners/move-color.png" alt="" aria-hidden="true" width="720" height="367" loading="lazy" decoding="async">
-              </span>
-            </li>
-            <li class="logo-wall__item" style="--pad-y: 10%;">
-              <span class="logo-wall__media">
-                <img class="logo-wall__mono" src="assets/img/partners/super-cck.png" alt="Super CCK 跨文化是我的超能力" width="720" height="720" loading="lazy" decoding="async">
-                <img class="logo-wall__color" src="assets/img/partners/super-cck-color.png" alt="" aria-hidden="true" width="720" height="720" loading="lazy" decoding="async">
-              </span>
-            </li>
-            <li class="logo-wall__item" style="--pad-y: 30%; --pad-x: 6%;">
-              <span class="logo-wall__media">
-                <img class="logo-wall__mono" src="assets/img/partners/taiwan-frontier.png" alt="社團法人台灣基督精兵協會 Taiwan Frontier Association" width="720" height="131" loading="lazy" decoding="async">
-                <img class="logo-wall__color" src="assets/img/partners/taiwan-frontier-color.png" alt="" aria-hidden="true" width="720" height="131" loading="lazy" decoding="async">
-              </span>
-            </li>
-          </ul>
-        </section>
-
-        <!-- B · 專業夥伴 -->
-        <section class="net-block" data-scr-fade>
+        <!-- A · 專業夥伴 -->
+        <section class="net-block" id="network-resources" data-scr-fade>
           <div class="net-block__head">
             <h3>專業夥伴</h3>
             <span class="net-block__en">PROFESSIONAL PARTNERS</span>
           </div>
-          <p class="net-block__note">來自不同領域的基督徒工作者，願意在需要出現時提供專業協助。我們負責接住需求、進行媒合，並在過程中保護當事人的隱私。</p>
+          <p class="net-block__note">來自不同領域的基督徒工作者，願意在需要出現時提供專業協助。<br>我們負責接住需求、進行媒合，並在過程中保護當事人的隱私。</p>
 
           <!-- 照片取自 Unsplash，以物件與情境呈現各領域，不放可辨識的夥伴本人。
                人數改頁面底部的 ABOUT_FACTS。 -->
@@ -1587,37 +1661,81 @@
           </div>
 
           <div class="net-actions">
+            <a class="btn btn-secondary" href="resources.html">查看詳細資源 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
             <a class="link-arrow" href="serve.html">我想加入關顧網絡 <span class="link-arrow__icon" aria-hidden="true"><svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a>
           </div>
         </section>
 
-        <!-- C · 住宿資源 -->
-        <section class="net-block" data-scr-fade>
-          <div class="net-block__head">
-            <h3>住宿資源</h3>
-            <span class="net-block__en">HOSTING RESOURCES</span>
-          </div>
+        <!-- B · 住宿資源 -->
+        <section class="net-block" id="network-housing" data-scr-fade>
           <!-- 照片取自 Unsplash（Raelle Cameron）：明亮的客房，鋪好的床、床尾疊好的毯子與托盤，
                一間等人入住的房間。待同工提供實際空間照片後可替換。戶數改頁面底部的 ABOUT_FACTS。 -->
           <div class="host-layout">
-            <figure class="flow-figure flow-figure--oval host-figure" data-flow-parallax>
+            <figure class="flow-figure flow-figure--mask host-figure" data-flow-parallax data-flow-mask="02-embrace">
               <div class="flow-figure__frame">
                 <img src="https://images.unsplash.com/photo-1771466883546-a988d001f5ba?w=800&q=80&auto=format&fit=crop" alt="明亮的客房裡鋪好的床，床尾放著疊好的毯子與木托盤，床頭亮著一盞檯燈" loading="lazy" decoding="async">
               </div>
             </figure>
 
             <div class="host-copy">
+              <div class="net-block__head">
+                <h3>住宿 BnB</h3>
+                <span class="net-block__en">HOSTING RESOURCES</span>
+              </div>
               <p class="host-copy__lede"><span class="kw">有一處可以安心落腳的地方，</span><br class="br-desktop"><span class="kw">往往比什麼都實際。</span></p>
               <div class="host-detail">
                 <p class="host-stat"><b data-fact="hosting">—</b><span>戶接待家庭</span></p>
-                <p class="host-copy__desc"><span class="kw">願意開放家中空房、</span><br class="br-desktop"><span class="kw">以家庭的方式短期接待</span><span class="kw">宣教士與其家人。</span></p>
+                <p class="host-copy__desc"><span class="kw">願意開放家中空房、以家庭的方式短期接待宣教士與其家人。</span></p>
               </div>
               <div class="net-actions">
-                <a class="link-arrow" href="housing.html">查看更多資源 <span class="link-arrow__icon" aria-hidden="true"><svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a>
+                <a class="btn btn-secondary" href="housing.html">查看更多資源 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
                 <a class="link-arrow" href="serve.html">我可以提供資源 <span class="link-arrow__icon" aria-hidden="true"><svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a>
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- C · 合作差會、教會 -->
+        <section class="net-block" id="network-churches" data-scr-fade>
+          <div class="net-block__head">
+            <h3>合作差會與教會</h3>
+            <span class="net-block__en">CHURCHES &amp; AGENCIES</span>
+          </div>
+
+          <!-- 依英文名稱排序。每個 logo 兩張圖、裁切框相同：
+               <name>.png 白色透明底（平常顯示）、<name>-color.png 原本配色（hover 顯示）。
+               FortuneLink 原本就是白色，只有一張。 -->
+          <ul class="logo-wall" aria-label="合作差會與教會">
+            <li class="logo-wall__item" style="--pad-y: 26%; --pad-x: 12%;">
+              <span class="logo-wall__media">
+                <img class="logo-wall__mono" src="assets/img/partners/fortunelink.png" alt="富達聯億 FortuneLink" width="720" height="341" loading="lazy" decoding="async">
+              </span>
+            </li>
+            <li class="logo-wall__item" style="--pad-y: 12%;">
+              <span class="logo-wall__media">
+                <img class="logo-wall__mono" src="assets/img/partners/hao-xiang-coffee.png" alt="豪享咖啡 Hao Xiang Coffee" width="720" height="719" loading="lazy" decoding="async">
+                <img class="logo-wall__color" src="assets/img/partners/hao-xiang-coffee-color.png" alt="" aria-hidden="true" width="720" height="719" loading="lazy" decoding="async">
+              </span>
+            </li>
+            <li class="logo-wall__item" style="--pad-y: 26%; --pad-x: 16%;">
+              <span class="logo-wall__media">
+                <img class="logo-wall__mono" src="assets/img/partners/move.png" alt="MOVE" width="720" height="367" loading="lazy" decoding="async">
+                <img class="logo-wall__color" src="assets/img/partners/move-color.png" alt="" aria-hidden="true" width="720" height="367" loading="lazy" decoding="async">
+              </span>
+            </li>
+            <li class="logo-wall__item" style="--pad-y: 10%;">
+              <span class="logo-wall__media">
+                <img class="logo-wall__mono" src="assets/img/partners/super-cck.png" alt="Super CCK 跨文化是我的超能力" width="720" height="720" loading="lazy" decoding="async">
+                <img class="logo-wall__color" src="assets/img/partners/super-cck-color.png" alt="" aria-hidden="true" width="720" height="720" loading="lazy" decoding="async">
+              </span>
+            </li>
+            <li class="logo-wall__item" style="--pad-y: 30%; --pad-x: 6%;">
+              <span class="logo-wall__media">
+                <img class="logo-wall__mono" src="assets/img/partners/taiwan-frontier.png" alt="社團法人台灣基督精兵協會 Taiwan Frontier Association" width="720" height="131" loading="lazy" decoding="async">
+                <img class="logo-wall__color" src="assets/img/partners/taiwan-frontier-color.png" alt="" aria-hidden="true" width="720" height="131" loading="lazy" decoding="async">
+              </span>
+            </li>
+          </ul>
         </section>
 
       </div>
@@ -1629,20 +1747,13 @@
     <div class="wrap">
       <hgroup class="section-head section-head--on-dark">
         <div class="section-num" data-scr-fade>INFORMATION</div>
-        <span class="section-title-line" aria-hidden="true" data-team-line></span>
         <h2 data-split-lines>關於隱哈歌利</h2>
       </hgroup>
 
       <div class="org-panel" data-scr-fade>
         <dl class="org-list">
-          <dt>中文名稱</dt>
-          <dd>隱哈歌利</dd>
-
-          <dt>英文名稱</dt>
-          <dd>En-hakkore</dd>
-
-          <dt>組織型態</dt>
-          <dd>團隊</dd>
+          <dt>名稱</dt>
+          <dd>隱哈歌利 <span class="sub">En-hakkore</span></dd>
 
           <dt>成立時間</dt>
           <dd><span data-fact="founded">—</span></dd>
@@ -1659,8 +1770,6 @@
             <span class="sub">統一編號 60291512</span>
           </dd>
 
-          <dt>服務對象</dt>
-          <dd>宣教士與家庭</dd>
         </dl>
         <p class="org-note">目前尚未獨立立案，所有奉獻由上述財務受託單位代收與開立收據，收支獨立列帳。</p>
       </div>
@@ -1695,9 +1804,8 @@
   /* TODO: 以下為暫定值，請依實際狀況更新後再上線。
      頁面上所有帶 data-fact="key" 的元素都會自動同步這裡的數字。 */
   const ABOUT_FACTS = {
-    coreTeam:     2,       // 核心同工（位）
     proPartners:  18,      // 專業夥伴總數（位）＝ 下面五個領域相加
-    churches:     5,       // 合作教會（間）
+    churches:     5,       // 合作夥伴（間）
     hosting:      5,       // 住宿資源（戶）＝ 願意開放空房的接待家庭
     counseling:   10,      // 心理諮商／心理評估（位）
     medical:      2,       // 醫療諮詢（位）
@@ -1873,22 +1981,8 @@
 
   /* ---------- HERO 淡入 ---------- */
   function initHero() {
-    const sub = document.querySelector('.scr-hero__sub');
-    if (sub) gsap.to(sub, { opacity: 1, duration: 1.0, delay: 0.5, ease: 'power2.out' });
-  }
-
-  /* ---------- 各 section 的中央裝飾線 ---------- */
-  function initSectionLines() {
-    if (prefersReducedMotion) return;
-    document.querySelectorAll('[data-team-line]').forEach(line => {
-      gsap.fromTo(line,
-        { scaleX: 0, opacity: 0 },
-        {
-          scaleX: 1, opacity: 1,
-          duration: 1.2, ease: 'expo.out',
-          scrollTrigger: { trigger: line, start: 'top 88%', once: true }
-        }
-      );
+    document.querySelectorAll('.scr-hero__sub').forEach(sub => {
+      gsap.to(sub, { opacity: 1, duration: 1.0, delay: 0.5, ease: 'power2.out' });
     });
   }
 
@@ -1914,7 +2008,6 @@
   function bootAnimations() {
     initSplitEntrance();
     initHero();
-    initSectionLines();
     initParallax();
   }
 
