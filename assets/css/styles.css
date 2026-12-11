@@ -744,16 +744,12 @@ br.br-desktop { display: inline; }
   br.br-desktop { display: none; }
 }
 
-/* home 的置中 section head：62ch 的量測讓主標第二個子句差幾個字
-   放不下，行尾只剩「更穩健。」。放寬到 70ch，句子就能整句成行。 */
-body[data-page="home"] .section-head--center { max-width: 70ch; }
-
 /* -----------------------------------------------------------
    COMMON: wrap
    ----------------------------------------------------------- */
-/* V3 §13：Max 1280 / 側邊留白 桌機 64、平板 40、手機 20 */
+/* 側邊留白 桌機 64、平板 40、手機 20 */
 .wrap {
-  max-width: 1280px; margin: 0 auto;
+  margin: 0 auto;
   padding: 0 clamp(20px, 5vw, 64px);
   position: relative;
 }
@@ -805,7 +801,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
     min-height: clamp(560px, 85vh, 720px);
   }
 }
-.hero-content { max-width: 800px; margin: 0 auto; position: relative; z-index: 2; }
+.hero-content { margin: 0 auto; position: relative; z-index: 2; }
 .hero-symbol {
   width: 56px; height: 56px;
   margin: 0 auto 48px;
@@ -855,7 +851,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   line-height: var(--lh-loose);
   color: var(--fg); opacity: .88;
   font-weight: var(--fw-regular);
-  max-width: 600px;
   margin: 0 auto 56px;
 }
 .hero-actions {
@@ -867,7 +862,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    Donate 圓餅圖
    ----------------------------------------------------------- */
   .budget{
-    max-width:660px;
     margin-bottom: 40px;
     padding:0 24px;
     text-align:left;
@@ -888,7 +882,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   .budget > p{
     color:var(--text-2);
     font-size: var(--fs-md);
-    max-width:560px;
     margin:0 0 8px;
   }
 
@@ -945,7 +938,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
      21 個字在 120px 會撐成三行、把整個 hero 推出視窗。這裡收到 72px。 */
   font-size: clamp(32px, 5.2vw, 72px); line-height: var(--lh-title);
   color: var(--text-1); letter-spacing: var(--ls-cjk); margin: 0 0 28px;
-  max-width: 1040px;
 }
 .page-hero h1 em {
   font-family: var(--font-brand); font-style: italic; font-weight: var(--fw-regular);
@@ -953,7 +945,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
 }
 .page-hero p {
   font-size: var(--fs-xl); line-height: var(--lh-loose); color: var(--surface-fg-2); opacity: 1;
-  margin: 0; max-width: 52ch; font-weight: var(--fw-regular);
+  margin: 0; font-weight: var(--fw-regular);
 }
 
 /* -----------------------------------------------------------
@@ -966,13 +958,13 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    置中留給刻意的 statement（經文、頁尾 CTA），其餘一律靠左，
    右側的空白就是版面的呼吸，不用填滿。 */
 .section-head {
-  max-width: 46ch; margin: 0 0 clamp(48px, 7vh, 80px);
+  margin: 0 0 clamp(48px, 7vh, 80px);
   text-align: left;
 }
 /* 需要置中的段落自己加這個類別 */
 /* 置中的段落量測放寬 —— 46ch 是為靠左的段落設的，置中時會把長標題
    折在很奇怪的位置 */
-.section-head--center { max-width: 62ch; margin-inline: auto; text-align: center; }
+.section-head--center { margin-inline: auto; text-align: center; }
 .section-head--center .lead { margin-inline: auto; }
 .section-head--center .section-title-line { margin-inline: auto; }
 .section-num {
@@ -998,7 +990,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   /* 原本 color: var(--fg) 之外再乘 opacity: .82，兩層疊起來實測 4.2–4.4:1。
      色階本身已經校過對比，不要再乘第二層透明度。 */
   font-size: var(--fs-md); line-height: var(--lh-loose); color: var(--surface-fg-2); opacity: 1;
-  font-weight: var(--fw-regular); max-width: 60ch; margin: 0;
+  font-weight: var(--fw-regular); margin: 0;
 }
 
 /* section-head 在深色背景上的變體 */
@@ -1013,7 +1005,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
 .section-head--on-dark > p {
   color: var(--surface-fg-2);
   font-size: var(--fs-md); line-height: var(--lh-loose); font-weight: var(--fw-regular);
-  max-width: 60ch; margin: 0;
+  margin: 0;
 }
 
 /* -----------------------------------------------------------
@@ -1051,7 +1043,6 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   gap: 48px;
   align-items: center;
   margin: 40px auto 24px;
-  max-width: 1120px;
 }
 .orbit-stage {
   position: relative;
@@ -1284,7 +1275,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    VERSE — 經文區（基底樣式；套上 .section--navy 時改用深藍 + 極光）
    ----------------------------------------------------------- */
 .section-verse { padding: 140px 32px; text-align: center; position: relative; }
-.verse-wrap { max-width: 760px; margin: 0 auto; }
+.verse-wrap { margin: 0 auto; }
 .verse-ref {
   color: var(--sage-700);
   letter-spacing: var(--ls-track); margin-bottom: 48px;
@@ -1368,7 +1359,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    CTA — 品牌定錨段落（深藍 + 極光由 .section--navy 提供）
    ----------------------------------------------------------- */
 .section-cta { padding: 160px 32px; text-align: center; }
-.cta-wrap { max-width: 720px; margin: 0 auto; }
+.cta-wrap { margin: 0 auto; }
 .section-cta .section-num { color: var(--amber-400); }
 .cta-label {
   color: var(--amber-400);
@@ -1432,7 +1423,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
      一段先落在還沒轉完的海藍過渡色上，再隨捲動一起轉亮 ——
      這是刻意的（跟 about 一致），不是漏畫背景。 */
 }
-.newsletter-wrap { max-width: 560px; margin: 0 auto; }
+.newsletter-wrap { margin: 0 auto; }
 .newsletter-label {
   /* 淺底上金色當不了文字（最深的 Amber 600 壓白底也只有 2.31:1） */
   color: var(--mineral-700);
@@ -1507,7 +1498,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
 }
 
 .footer-inner {
-  max-width: 1180px; margin: 0 auto;
+  margin: 0 auto;
   display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
   gap: 48px;
   padding-bottom: 48px;
@@ -1523,7 +1514,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
 .footer-brand img { height: 56px; }
 .footer-brand p {
   font-size: var(--fs-sm); line-height: var(--lh-loose);
-  color: rgba(255, 255, 255, .70); max-width: 320px;
+  color: rgba(255, 255, 255, .70);
 }
 .footer-social { display: flex; gap: 16px; margin-top: 4px; }
 .footer-social a {
@@ -1557,7 +1548,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
   .footer-col a:hover { color: var(--amber-400); }
 }
 .footer-bottom {
-  max-width: 1180px; margin: 32px auto 0;
+  margin: 32px auto 0;
   display: flex; justify-content: space-between; align-items: center;
   font-family: var(--font-en);
   font-size: var(--fs-sm); color: rgba(255, 255, 255, .55);
@@ -1835,7 +1826,7 @@ body[data-page="home"] .section-head--center { max-width: 70ch; }
    TERMS
    ----------------------------------------------------------- */
 .terms-content {
-  max-width: 760px; margin: 0 auto;
+  margin: 0 auto;
   font-size: var(--fs-md); line-height: var(--lh-loose);
   color: var(--text-2);
 }
@@ -1953,9 +1944,8 @@ body[data-page="give"] .section-head--center .cta-label { margin-bottom: 18px; }
 /* ---- Give 頁：編輯式敘事段落（取代原本的白卡） ----
    V3 §5「少用卡片」：深色面上直接排字，段落之間用一道 --surface-line
    的上緣線 + 大留白分節，跟 serve 的 .watch-card__pray、.give-list
-   是同一套語彙。行長收在 62ch 的舒適閱讀寬度。 */
+   是同一套語彙。 */
 .give-body {
-  max-width: 62ch;
   padding-top: clamp(26px, 3.5vw, 36px);
   border-top: 1px solid var(--surface-line);
 }
@@ -1995,9 +1985,7 @@ body[data-page="give"] .section-head--center .cta-label { margin-bottom: 18px; }
 .give-notice__figure { width: 100%; }
 /* 比 3:4 再修長一點，讓圖的高度跟右欄的文字塊對得上 */
 .give-notice--tall .give-notice__figure .flow-figure__frame { aspect-ratio: 3 / 4; }
-.give-notice__body .section-head { max-width: 46ch; margin-bottom: clamp(16px, 2.2vh, 26px); }
-/* 右欄的量測仍然要收 —— 讓它撐滿欄寬會變成 50 字一行 */
-.give-notice__body .give-body { max-width: 46ch; }
+.give-notice__body .section-head { margin-bottom: clamp(16px, 2.2vh, 26px); }
 
 @media (max-width: 860px) {
   .give-notice { grid-template-columns: 1fr; gap: clamp(16px, 2.4vw, 26px); }
@@ -2007,7 +1995,6 @@ body[data-page="give"] .section-head--center .cta-label { margin-bottom: 18px; }
 }
 
 /* ---- 奉獻入口：兩道「編輯式的列」，不是並排的卡 ---- */
-.give-ways { max-width: 760px; }
 .give-way {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -2366,8 +2353,8 @@ body[data-page="home"] .feature-text p { color: var(--home-text-2); }
   padding: 128px 32px 88px;
   background: var(--paper);
 }
-.public-catalog__inner { max-width: 1160px; margin: 0 auto; }
-.public-catalog__heading { max-width: 720px; margin-bottom: 36px; }
+.public-catalog__inner { margin: 0 auto; }
+.public-catalog__heading { margin-bottom: 36px; }
 .public-catalog__heading h1 {
   margin: 10px 0 12px;
   color: var(--text-1);

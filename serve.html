@@ -153,20 +153,23 @@
     .pond__shape {
       position: absolute;
       inset: 0;
+      scale: 1.1;
       pointer-events: auto;
       cursor: pointer;
-      /* 底色跟著 surface 走 —— 深底是白色半透明，翻成淺底時要換成
-         mineral 的實色，否則整片水窪會消失。色相分三組，對應 V3 的
-         敘事角色：Mineral 環境 / Aqua 連結 / Amber 光。 */
+      /* 不透明底色保留重疊輪廓，上層漸層延續各領域的色調。 */
       background:
         radial-gradient(120% 100% at 30% 20%, var(--pond-tint), transparent 70%),
         var(--pond-base);
       transition: background .45s ease;
     }
-    [data-surface="dark"]  .pond-field { --pond-base: rgba(255, 255, 255, .07);
-                                         --pond-base-hi: rgba(255, 255, 255, .16); }
-    [data-surface="light"] .pond-field { --pond-base: rgba(40, 113, 138, .10);
-                                         --pond-base-hi: rgba(40, 113, 138, .20); }
+    [data-surface="dark"] .pond-field {
+      --pond-base: color-mix(in srgb, #1e3749 93%, white);
+      --pond-base-hi: color-mix(in srgb, #1e3749 84%, white);
+    }
+    [data-surface="light"] .pond-field {
+      --pond-base: color-mix(in srgb, var(--paper) 90%, #28718a);
+      --pond-base-hi: color-mix(in srgb, var(--paper) 80%, #28718a);
+    }
     .pond-field { --pond-tint: rgba(60, 145, 173, .22); }
     .pond__inner {
       position: absolute;
@@ -261,13 +264,15 @@
       .pond__items { font-size: var(--fs-2xs); }
     }
 
+    .page-hero:has(.serve-nav) { padding-bottom: clamp(24px, 5vw, 64px); }
     .serve-nav {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: start;
       gap: clamp(8px, 4vw, 56px);
-      width: min(960px, calc(100% - 32px));
-      margin-inline: auto;
+      width: min(960px, 100%);
+      position: relative;
+      margin: clamp(40px, 7vw, 96px) auto 0;
     }
     .serve-nav a {
       display: grid;
@@ -282,16 +287,35 @@
     }
     .serve-nav__image .flow-figure__frame { display: block; }
     .serve-nav__image {
+      position: relative;
       display: block;
       width: 100%;
-      max-width: 264px;
+      max-width: 192px;
       --flow-figure-ratio: 4 / 3;
+    }
+    .serve-nav__ripples {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      color: var(--aqua-300);
+      opacity: 0;
+      transition: opacity 240ms ease-out;
+    }
+    .serve-nav a:focus-visible .serve-nav__ripples { opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .serve-nav a:hover .serve-nav__ripples { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .serve-nav__ripples { transition: none; }
     }
     .serve-nav a:nth-child(2) { margin-block-start: clamp(12px, 4vw, 56px); }
     .serve-nav a:nth-child(3) { margin-block-start: clamp(6px, 1.8vw, 26px); }
     @media (max-width: 560px) {
       .serve-nav { gap: 4px; }
-      .serve-nav a { font-size: var(--fs-2xs); }
+      .serve-nav a { padding-inline: 0; font-size: var(--fs-2xs); }
     }
     .serve-nav__down { transform: rotate(90deg); }
     .serve-nav .link-arrow:focus-visible { color: var(--amber-400); }
@@ -304,21 +328,30 @@
     .section-fields {
       padding-block: clamp(48px, 8vw, 100px);
     }
-    .section-give { padding-block: clamp(36px, 6vw, 80px); }
-    .section-give .section-head { margin-bottom: clamp(24px, 4vw, 48px); }
+    .section-give { padding-block: clamp(64px, 10vw, 144px); }
     .section-fields { padding-block-end: 0; }
     /* 先保留線稿高度，避免 SVG 建立後推移直接開啟的錨點。 */
     main > [data-flow-divider] {
       --flow-divider-h: clamp(52px, 7vw, 100px);
+      width: min(100%, 960px);
+      margin-inline: auto;
       min-height: var(--flow-divider-h);
     }
 
-    .serve-fields-title {
-      margin: 0;
-      color: var(--surface-fg);
-      font-family: var(--font-brand);
-      font-size: var(--fs-2xl);
-      text-align: center;
+    .serve-section-label { white-space: nowrap; }
+
+    .serve-fields__overview > .section-head { margin-bottom: clamp(24px, 5vw, 64px); }
+
+    @media (min-width: 1201px) {
+      .serve-fields__overview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+        align-items: center;
+        column-gap: clamp(24px, 4vw, 64px);
+      }
+      .serve-fields__overview > .section-head,
+      .serve-fields__overview .pond-field { margin-block: 0; }
+      .serve-fields__overview .pond__items { font-size: var(--fs-xs); }
     }
 
     @media (max-width: 380px) {
@@ -330,45 +363,35 @@
     .serve-process {
       padding-block: clamp(36px, 6vw, 72px);
     }
-    .serve-process__layout {
-      display: grid;
-      gap: clamp(24px, 4vw, 48px);
-    }
-    .serve-process .section-head { margin-bottom: 0; }
-    .serve-process__figure {
-      width: 100%;
-      max-width: 380px;
-      justify-self: center;
-      --flow-figure-ratio: 4 / 3;
-    }
-    @media (min-width: 901px) {
-      .serve-process__layout {
-        grid-template-columns: minmax(0, 1fr) minmax(220px, 36%);
-        grid-template-areas: "intro photo" "steps photo";
-        align-items: start;
-      }
-      .serve-process .section-head { grid-area: intro; }
-      .serve-process__figure {
-        grid-area: photo;
-        margin-block-start: clamp(-96px, -9vw, -72px);
-      }
-      .serve-process .serve-steps { grid-area: steps; }
-    }
-    .serve-process .section-eyebrow {
-      margin-bottom: 8px;
-    }
-    .serve-process .section-head h3,
-    #skill-match .section-head h3 {
+    #skill-match h3 {
       color: var(--surface-fg);
       font-family: var(--font-brand);
       font-size: var(--fs-4xl);
       line-height: var(--lh-title);
       margin: 0 0 12px;
     }
+    .serve-fields__followup {
+      max-width: 1040px;
+      margin-inline: auto;
+    }
+    .serve-process__timeline { position: relative; }
+    .serve-process__curve {
+      display: none;
+      position: absolute;
+      inset: 0 0 auto;
+      width: 100%;
+      height: 56px;
+      pointer-events: none;
+    }
+    .serve-process__curve path {
+      fill: none;
+      stroke: var(--surface-accent);
+      stroke-opacity: .65;
+      stroke-width: 1.5;
+    }
     .serve-steps {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px clamp(16px, 3vw, 32px);
+      gap: 24px;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -376,17 +399,16 @@
     .serve-steps li {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
+      align-content: start;
       align-items: baseline;
       gap: 4px 12px;
-      border-top: 1px solid var(--surface-line);
-      padding-top: 12px;
     }
     .serve-steps__number {
       font-family: var(--font-en);
       font-size: var(--fs-xl);
       color: var(--surface-accent);
     }
-    .serve-steps h4 {
+    .serve-steps h3 {
       margin: 0;
       font-size: var(--fs-lg);
       color: var(--surface-fg);
@@ -398,131 +420,235 @@
       line-height: var(--lh-body);
       color: var(--surface-fg-2);
     }
-    @media (max-width: 1040px) {
-      .serve-steps { grid-template-columns: 1fr; }
+    @media (min-width: 761px) {
+      .serve-fields__followup { --step-inline-padding: clamp(8px, 1.5vw, 16px); }
+      .serve-process__timeline {
+        --curve-duration: 1500ms;
+      }
+      .serve-process__curve { display: block; }
+      .serve-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+      }
+      .serve-steps li {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 10px;
+        padding-inline: var(--step-inline-padding);
+      }
+      .serve-steps p { grid-column: 1; }
+      .serve-steps li:nth-child(1) { --node-offset: 0px; --node-delay: 250ms; }
+      .serve-steps li:nth-child(2) { --node-offset: -8px; --node-delay: 750ms; }
+      .serve-steps li:nth-child(3) { --node-offset: 5px; --node-delay: 1250ms; }
+      .serve-steps__number {
+        position: relative;
+        display: grid;
+        place-items: center;
+        justify-self: center;
+        align-self: start;
+        width: 44px;
+        height: 44px;
+        margin-block: 6px 14px;
+        translate: 0 var(--node-offset);
+        border: 1px solid var(--surface-accent);
+        border-radius: 50%;
+        background: var(--navy-800);
+      }
+    }
+    @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+      .serve-process__timeline.is-waiting .serve-process__curve path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+      }
+      .serve-process__timeline.is-waiting .serve-steps__number { opacity: 0; }
+      .serve-process__timeline.is-arriving .serve-process__curve path {
+        stroke-dasharray: 1;
+        animation: serve-curve-draw var(--curve-duration) linear both;
+      }
+      .serve-process__timeline.is-arriving .serve-steps__number {
+        animation: serve-node-rise 340ms ease-out var(--node-delay) both;
+      }
+    }
+    @keyframes serve-curve-draw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes serve-node-rise {
+      from { opacity: 0; transform: translateY(5px) scale(.86); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .skill-match-disclosure > summary {
+    .skill-match__layout {
       display: flex;
-      width: fit-content;
-      margin-inline: auto;
-      cursor: pointer;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(20px, 4vw, 48px);
     }
-    .skill-match-disclosure > summary::-webkit-details-marker { display: none; }
-    .skill-match-disclosure > summary::after { content: "+" / ""; }
-    .skill-match-disclosure[open] > summary::after { content: "−" / ""; }
+    .skill-match__layout { padding-inline: var(--step-inline-padding, 0px); }
+    .skill-match__layout .section-head { margin: 0; }
+    .skill-match__layout .btn { flex: none; }
 
-    .skill-match-form {
-      max-width: 760px;
-      margin: 24px auto 0;
-    }
-    .skill-match-form p {
-      margin: 0 0 12px;
-      text-align: right;
-    }
-    .skill-match-form .link-arrow { --link-color: var(--surface-accent); }
-    .skill-match-form iframe {
-      display: block;
-      width: 100%;
-      border: 0;
-    }
+    .site-footer li:has(> a[href="index.html#mission-bnb"]) { display: none; }
 
     /* ------------------------------------------------------------
        SECTION 1 · 代禱守望
        ------------------------------------------------------------ */
-    .watch-grid {
+    .serve-feature {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(24px, 3vw, 40px);
-      margin-top: clamp(32px, 4vw, 56px);
+      gap: clamp(30px, 6vw, 88px);
+      align-items: center;
     }
-    @media (max-width: 900px) { .watch-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; } }
+    .serve-feature .section-head { margin: 0; }
+    .serve-feature--give { max-width: 1280px; }
+    .serve-feature--give .section-head { max-width: 46ch; }
+    .serve-feature--give .lead { max-width: 60ch; }
+    .serve-feature__figure {
+      width: min(100%, 520px);
+      --flow-figure-ratio: 1 / 1;
+    }
+    .serve-feature__copy .btn { margin-top: 24px; }
+    .serve-feature .watch-cta-copy { margin-top: 10px; }
 
-    /* 只有一組宣教士時：單張置中，寬螢幕改成照片在左、文字在右 */
-    .watch-grid--single {
-      grid-template-columns: 1fr;
-      max-width: 880px;
+    .watch-card {
+      max-width: calc(1280px - 2 * clamp(20px, 5vw, 64px));
+      margin: clamp(48px, 8vw, 108px) auto 0;
+    }
+    .watch-card__profile {
+      display: grid;
+      justify-items: center;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
       margin-inline: auto;
+      gap: clamp(20px, 4vw, 48px);
     }
-    @media (min-width: 761px) {
-      .watch-grid--single .watch-card {
-        display: grid;
-        grid-template-columns: 200px minmax(0, 1fr);
-        gap: clamp(32px, 4vw, 56px);
-        align-items: start;
-      }
-      .watch-grid--single .watch-card__figure { max-width: none; }
-    }
-    .watch-card__intro + .watch-card__intro { margin-top: -8px; }
-
-    /* 一樣不做成圓角卡片：靠水滴形的照片與一道細線分段 */
-    .watch-card { display: flex; flex-direction: column; gap: 20px; }
     .watch-card__figure {
-      width: 100%;
-      max-width: 180px;
+      width: min(100%, 320px);
       margin: 0;
-      transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+      --flow-figure-ratio: 4 / 5;
     }
-    .watch-card:hover .watch-card__figure { transform: translateY(-4px); }
-    .watch-card__figure img { filter: sepia(.12) saturate(.86) brightness(.92); }
     .watch-card__region {
-      font-family: var(--font-en);
-      font-size: var(--fs-sm);
-      letter-spacing: var(--ls-caps);
+      margin: 0 0 12px;
       color: var(--surface-accent);
-      margin-bottom: 8px;
+      font-size: var(--fs-sm);
+      letter-spacing: var(--ls-label);
+    }
+    .watch-card__name,
+    .watch-card__heading {
+      font-family: var(--font-brand);
+      line-height: var(--lh-title);
     }
     .watch-card__name {
-      font-family: var(--font-brand); font-weight: var(--fw-semibold);
-      font-size: var(--fs-3xl); line-height: var(--lh-title);
-      letter-spacing: var(--ls-cjk);
-      color: var(--surface-fg);
+      font-size: var(--fs-3xl);
       margin: 0 0 12px;
     }
-    .watch-card__intro {
-      margin: 0 0 20px;
-      font-size: var(--fs-md); line-height: var(--lh-loose);
+    .watch-card__heading {
+      font-size: var(--fs-xl);
+      margin: 0 0 16px;
+    }
+    .watch-card__pray .watch-card__heading { color: var(--surface-accent); }
+    .watch-card__pray-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+    }
+    .watch-card__pray-header .watch-card__heading { margin: 0; }
+    .watch-card__pray-topic {
+      margin: 0 0 0 auto;
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-bold);
       color: var(--surface-fg-2);
+    }
+    .watch-card__intro {
+      margin: 0 0 16px;
+      line-height: var(--lh-loose);
+      color: var(--surface-fg-2);
+    }
+    .watch-card__intro:last-child { margin-bottom: 0; }
+    .watch-card__details {
+      display: grid;
+      gap: clamp(24px, 4vw, 48px);
+      margin-top: clamp(28px, 4vw, 56px);
     }
     .watch-card__pray {
-      padding-top: 16px;
-      border-top: 1px solid var(--surface-line);
-    }
-    .watch-card__pray-label {
-      display: block;
-      font-size: var(--fs-sm); letter-spacing: var(--ls-label);
-      color: var(--surface-accent);
-      margin-bottom: 10px;
+      padding: clamp(20px, 3vw, 36px);
+      background: color-mix(in srgb, var(--navy-900) 64%, transparent);
     }
     .watch-card__pray ul {
-      list-style: none; margin: 0; padding: 0;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .watch-card__pray li {
-      position: relative; padding-left: 20px;
-      font-size: var(--fs-sm); line-height: var(--lh-body);
+      margin: 0;
+      padding-inline-start: 1.25em;
       color: var(--surface-fg-2);
+      line-height: var(--lh-loose);
     }
-    .watch-card__pray li::before {
-      content: ""; position: absolute; left: 0; top: .7em;
-      width: 8px; height: 1px; background: var(--amber-400); opacity: .7;
+    .watch-card__pray li + li { margin-top: 12px; }
+    .watch-card__pray.is-enhanced ul {
+      display: grid;
+      padding: 0;
+      list-style: none;
+    }
+    .watch-card__pray.is-enhanced li {
+      grid-area: 1 / 1;
+      margin: 0;
+      visibility: hidden;
+    }
+    .watch-card__pray.is-enhanced li.is-current { visibility: visible; }
+    .watch-prayer-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .watch-prayer-controls[hidden] { display: none; }
+    .watch-prayer-controls button {
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--surface-fg);
+    }
+    .watch-prayer-controls [data-prayer-prev] { justify-items: start; }
+    .watch-prayer-controls [data-prayer-next] { justify-items: end; }
+    .watch-prayer-controls [data-prayer-prev] svg { transform: rotate(180deg); }
+    .watch-prayer-controls button:focus-visible {
+      outline: 2px solid var(--surface-accent);
+      outline-offset: 3px;
     }
 
-    .watch-cta {
-      margin-top: clamp(40px, 5vw, 64px);
-      display: flex; flex-direction: column; align-items: center; gap: 20px;
-      text-align: center;
+    @media (min-width: 821px) {
+      .serve-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+      .serve-feature--give { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); }
+      .serve-feature--give .serve-feature__figure { justify-self: end; }
     }
-    .watch-cta p {
-      margin: 0;
-      font-size: var(--fs-md); line-height: var(--lh-loose);
-      color: var(--surface-fg-2);
+    @media (min-width: 641px) {
+      .watch-card__profile { grid-template-columns: clamp(160px, 22vw, 320px) minmax(0, max-content); }
+    }
+    @media (min-width: 821px) {
+      .watch-card__details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .watch-card__profile { text-align: center; }
+      .watch-card__figure { max-width: 220px; }
+    }
+    @media (max-width: 700px) {
+      .serve-fields__followup > .section { padding-inline: 0; }
+    }
+    @media (max-width: 820px) {
+      .serve-feature { grid-template-columns: minmax(0, 1fr); }
+      .serve-feature__copy { grid-row: 1; }
+      .serve-feature__figure { width: min(100%, 360px); justify-self: center; }
     }
 
     /* ---------- 無 JS / 減弱動態的保底 ---------- */
     @media (prefers-reduced-motion: reduce) {
-      .pond, .pond__shape,
-      .watch-card__figure { transition-duration: .01ms !important; }
+      .pond, .pond__shape { transition-duration: .01ms !important; }
       .pond:has(.pond__shape:hover) { transform: none; }
     }
   </style>
@@ -608,292 +734,337 @@
     </svg>
 
   </div>
-  <div class="eyebrow">JOIN US · 參與我們</div>
   <h1>在前線與家鄉之間，<br>築起一張接住宣教士的網絡</h1>
-  <p>無論是您的專業恩賜、忠心守望，<br class="br-mobile">或是財務支持，<br>都能成為滋潤宣教工人的泉源。</p>
+  <p>無論是您的專業恩賜、忠心守望，或是財務支持，都能成為滋潤宣教工人的泉源。</p>
+
+  <nav class="serve-nav" aria-label="參與方式">
+    <a class="link-arrow" href="#watch">
+      <span class="serve-nav__image flow-figure--mask" data-flow-mask="06-confluence">
+        <svg class="serve-nav__ripples" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <!-- 每對描邊留下 1px 寬的輪廓，相鄰輪廓相隔 5px。 -->
+          <mask id="serve-ripples-06-confluence" maskUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3" stroke-linejoin="round">
+            <use href="assets/partials/06-confluence.svg#outline" stroke="rgb(10% 10% 10%)" stroke-width="31"/>
+            <use href="assets/partials/06-confluence.svg#outline" stroke="black" stroke-width="29"/>
+            <use href="assets/partials/06-confluence.svg#outline" stroke="rgb(30% 30% 30%)" stroke-width="21"/>
+            <use href="assets/partials/06-confluence.svg#outline" stroke="black" stroke-width="19"/>
+            <use href="assets/partials/06-confluence.svg#outline" stroke="rgb(50% 50% 50%)" stroke-width="11"/>
+            <use href="assets/partials/06-confluence.svg#outline" stroke="black" stroke-width="9"/>
+          </mask>
+          <rect x="-1" y="-1" width="3" height="3" fill="currentColor" mask="url(#serve-ripples-06-confluence)"/>
+        </svg>
+        <span class="flow-figure__frame">
+          <img src="assets/img/serve-prayer.webp" alt="" width="716" height="960" decoding="async">
+        </span>
+      </span>
+      <span>我想代禱守望</span>
+      <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+    </a>
+    <a class="link-arrow" href="#give-support">
+      <span class="serve-nav__image flow-figure--mask" data-flow-mask="07-current">
+        <svg class="serve-nav__ripples" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <!-- 每對描邊留下 1px 寬的輪廓，相鄰輪廓相隔 5px。 -->
+          <mask id="serve-ripples-07-current" maskUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3" stroke-linejoin="round">
+            <use href="assets/partials/07-current.svg#outline" stroke="rgb(10% 10% 10%)" stroke-width="31"/>
+            <use href="assets/partials/07-current.svg#outline" stroke="black" stroke-width="29"/>
+            <use href="assets/partials/07-current.svg#outline" stroke="rgb(30% 30% 30%)" stroke-width="21"/>
+            <use href="assets/partials/07-current.svg#outline" stroke="black" stroke-width="19"/>
+            <use href="assets/partials/07-current.svg#outline" stroke="rgb(50% 50% 50%)" stroke-width="11"/>
+            <use href="assets/partials/07-current.svg#outline" stroke="black" stroke-width="9"/>
+          </mask>
+          <rect x="-1" y="-1" width="3" height="3" fill="currentColor" mask="url(#serve-ripples-07-current)"/>
+        </svg>
+        <span class="flow-figure__frame">
+          <img src="assets/img/serve-giving.webp" alt="" width="960" height="640" decoding="async">
+        </span>
+      </span>
+      <span>我可以奉獻服事</span>
+      <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+    </a>
+    <a class="link-arrow" href="#fields">
+      <span class="serve-nav__image flow-figure--mask" data-flow-mask="08-shore">
+        <svg class="serve-nav__ripples" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <!-- 每對描邊留下 1px 寬的輪廓，相鄰輪廓相隔 5px。 -->
+          <mask id="serve-ripples-08-shore" maskUnits="userSpaceOnUse" x="-1" y="-1" width="3" height="3" stroke-linejoin="round">
+            <use href="assets/partials/08-shore.svg#outline" stroke="rgb(10% 10% 10%)" stroke-width="31"/>
+            <use href="assets/partials/08-shore.svg#outline" stroke="black" stroke-width="29"/>
+            <use href="assets/partials/08-shore.svg#outline" stroke="rgb(30% 30% 30%)" stroke-width="21"/>
+            <use href="assets/partials/08-shore.svg#outline" stroke="black" stroke-width="19"/>
+            <use href="assets/partials/08-shore.svg#outline" stroke="rgb(50% 50% 50%)" stroke-width="11"/>
+            <use href="assets/partials/08-shore.svg#outline" stroke="black" stroke-width="9"/>
+          </mask>
+          <rect x="-1" y="-1" width="3" height="3" fill="currentColor" mask="url(#serve-ripples-08-shore)"/>
+        </svg>
+        <span class="flow-figure__frame">
+          <img src="assets/img/serve-professional.webp" alt="" width="720" height="480" decoding="async">
+        </span>
+      </span>
+      <span>我可以提供專業</span>
+      <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+    </a>
+  </nav>
 </section>
 
 <!-- 轉場：湧 —— 一道落線打在水面上 -->
 <div data-flow-divider="well"></div>
 
-<nav class="serve-nav" aria-label="參與方式">
-  <a class="link-arrow" href="#watch">
-    <span class="serve-nav__image flow-figure--mask" data-flow-mask="06-confluence">
-      <span class="flow-figure__frame">
-        <img src="assets/img/serve-prayer.webp" alt="" width="720" height="480" decoding="async">
-      </span>
-    </span>
-    <span>我想代禱守望</span>
-    <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
-  </a>
-  <a class="link-arrow" href="#give-support">
-    <span class="serve-nav__image flow-figure--mask" data-flow-mask="07-current">
-      <span class="flow-figure__frame">
-        <img src="assets/img/serve-giving.webp" alt="" width="720" height="480" decoding="async">
-      </span>
-    </span>
-    <span>我可以奉獻服事</span>
-    <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
-  </a>
-  <a class="link-arrow" href="#fields">
-    <span class="serve-nav__image flow-figure--mask" data-flow-mask="08-shore">
-      <span class="flow-figure__frame">
-        <img src="assets/img/serve-professional.webp" alt="" width="720" height="480" decoding="async">
-      </span>
-    </span>
-    <span>我可以提供專業</span>
-    <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
-  </a>
-</nav>
-
 <!-- ============================ SECTION 1 · 代禱守望 ============================ -->
 <section class="section section-watch" id="watch" data-surface="dark"
          data-flow-palette="#294354 | #1A2E40 | rgba(49,87,213,.20) | 50% 92%">
   <div class="wrap">
-    <div class="section-head section-head--on-dark reveal">
-      <div class="section-num">PRAYER</div>
-      <div class="section-eyebrow">代禱守望</div>
-      <h2><span class="kw">成為守望者‧</span><wbr><span class="kw">以禱告托住前線</span></h2>
-      <span class="section-title-line" data-team-line aria-hidden="true"></span>
-      <p class="lead">事工的推展與宣教士的挑戰，最需要的是持續不斷的禱告遮蓋。</p>
+    <div class="serve-feature">
+      <figure class="flow-figure flow-figure--mask serve-feature__figure reveal" data-flow-mask="06-confluence" data-flow-parallax aria-hidden="true">
+        <div class="flow-figure__frame">
+          <img src="assets/img/serve-prayer.webp" alt="" width="716" height="960" loading="lazy" decoding="async">
+        </div>
+      </figure>
+      <div class="section-head section-head--on-dark serve-feature__copy reveal">
+        <div class="section-eyebrow serve-section-label">01 代禱守望 PRAY</div>
+        <h2><span class="kw">成為守望者‧</span><wbr><span class="kw">以禱告托住前線</span></h2>
+        <p class="lead">事工的推展與宣教士的挑戰，最需要的是持續不斷的禱告遮蓋。</p>
+        <p class="lead watch-cta-copy">訂閱我們的代禱信，定期接收隱哈歌利的服事動態。</p>
+        <a class="btn btn-primary" href="https://enhakkore.substack.com/" target="_blank" rel="noopener">
+          訂閱代禱信
+          <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
+        </a>
+      </div>
     </div>
 
-    <!-- 目前只有一組宣教士，用單張橫式卡片；之後增加時，複製 <article> 並拿掉 watch-grid--single 即回到三欄。
-         照片為 Unsplash 的肯亞風景（Evan Jones），待取得本人照片後再替換。 -->
-    <div class="watch-grid watch-grid--single">
-      <article class="watch-card reveal">
-        <figure class="flow-figure flow-figure--oval watch-card__figure" data-flow-parallax>
+    <article class="watch-card reveal" aria-labelledby="watch-missionaries">
+      <div class="watch-card__profile">
+        <figure class="flow-figure flow-figure--mask watch-card__figure" data-flow-mask="04-pool" data-flow-parallax>
           <div class="flow-figure__frame">
             <img src="https://images.unsplash.com/photo-1728042107033-76b13feac547?w=480&q=80&auto=format&fit=crop" alt="肯亞草原上的夕陽與金合歡樹" loading="lazy" decoding="async">
           </div>
         </figure>
-        <div class="watch-card__body">
-          <div class="watch-card__region">KENYA · 肯亞</div>
-          <h3 class="watch-card__name">兆逸與嘉敏</h3>
-          <p class="watch-card__intro">兆逸與嘉敏2023年共同前往 Radius Asia 宣教訓練中心受裝備，並在2024年畢業後加入舊鞋救命 Move 差會，領受異象：本地教會差派宣教、進入未得之民群體並以建立當地獨立成熟教會為最終目標。</p>
-          <p class="watch-card__intro">兆逸嘉敏已於2026年8月抵達肯亞，展開第一個任期宣教，盼望持續實踐異象：精熟當地語言、傳遞完整福音、門訓信徒、建立當地長老直到當地教會扎根福音，獨立成熟牧養與傳承福音使命。</p>
-          <div class="watch-card__pray">
-            <span class="watch-card__pray-label">代禱事項</span>
-            <ul>
-              <li>感謝神使我們與隊友的關係有美好的開始，我們將在接下來的時間裡分別時間進行團隊建造，為的是更多地彼此認識，願神持續帶領團隊在基督裡有安全感與信任感的彼此分享，為將來團隊更緊密的同工奠定美好的基礎。</li>
-              <li>感謝神使現階段語言學習的時間漸漸穩定，而相對不穩定的便是參與社區了，求主加添機會、智慧與忠心，盼望融入社區能一步步從參與進入委身，同時擴展我們認識當地文化的眼光與心志。</li>
-              <li>感謝神帶領我們決定委身一間當地教會，在與牧者的對話以及講台的信息中我們聽見福音與門訓的堅持，願神持續帶領我們與教會建立關係，投入服事以及更多地認識當地教會的世界觀。</li>
-              <li>感謝神兆逸嘉敏已經不止一次感受到夫妻在工場時的張力，夫妻身兼隊友的關係使我們相較以往有許多溝通，求主帶領我們的關係在福音的根基上彼此認罪、悔改與相愛。</li>
-            </ul>
-          </div>
+        <div>
+          <p class="watch-card__region">位在肯亞的宣教士夫妻</p>
+          <h3 id="watch-missionaries" class="watch-card__name">兆逸與嘉敏</h3>
+          <p class="watch-card__intro">2026 年 8 月抵達肯亞，展開第一個任期宣教。</p>
         </div>
-      </article>
-    </div>
-
-    <div class="watch-cta reveal">
-      <p>訂閱我們的代禱信，定期接收隱哈歌利的服事動態。</p>
-      <a class="btn btn-primary" href="https://enhakkore.substack.com/" target="_blank" rel="noopener">
-        訂閱代禱信
-        <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
-      </a>
-    </div>
+      </div>
+      <div class="watch-card__details">
+        <section aria-labelledby="watch-journey">
+          <h4 id="watch-journey" class="watch-card__heading">他們的宣教旅程</h4>
+          <p class="watch-card__intro">兆逸與嘉敏2023年共同前往 Radius Asia 宣教訓練中心受裝備，並在2024年畢業後加入舊鞋救命 Move 差會，領受異象：本地教會差派宣教、進入未得之民群體並以建立當地獨立成熟教會為最終目標。</p>
+          <p class="watch-card__intro">盼望持續實踐異象：精熟當地語言、傳遞完整福音、門訓信徒、建立當地長老直到當地教會扎根福音，獨立成熟牧養與傳承福音使命。</p>
+        </section>
+        <section class="watch-card__pray" aria-labelledby="watch-prayer-title">
+          <div class="watch-card__pray-header" aria-live="polite">
+            <h4 id="watch-prayer-title" class="watch-card__heading">讓我們一起為他們禱告</h4>
+            <p class="watch-card__pray-topic" data-prayer-topic hidden></p>
+          </div>
+          <ul>
+            <li data-topic="團隊建造">感謝神使我們與隊友的關係有美好的開始，我們將在接下來的時間裡分別時間進行團隊建造，為的是更多地彼此認識，願神持續帶領團隊在基督裡有安全感與信任感的彼此分享，為將來團隊更緊密的同工奠定美好的基礎。</li>
+            <li data-topic="精熟當地語言">感謝神使現階段語言學習的時間漸漸穩定，而相對不穩定的便是參與社區了，求主加添機會、智慧與忠心，盼望融入社區能一步步從參與進入委身，同時擴展我們認識當地文化的眼光與心志。</li>
+            <li data-topic="委身當地教會">感謝神帶領我們決定委身一間當地教會，在與牧者的對話以及講台的信息中我們聽見福音與門訓的堅持，願神持續帶領我們與教會建立關係，投入服事以及更多地認識當地教會的世界觀。</li>
+            <li data-topic="夫妻同心同行">感謝神兆逸嘉敏已經不止一次感受到夫妻在工場時的張力，夫妻身兼隊友的關係使我們相較以往有許多溝通，求主帶領我們的關係在福音的根基上彼此認罪、悔改與相愛。</li>
+          </ul>
+          <div class="watch-prayer-controls" hidden>
+            <button type="button" data-prayer-prev aria-label="上一則代禱事項">
+              <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+            <span data-prayer-count aria-live="polite" aria-atomic="true"></span>
+            <button type="button" data-prayer-next aria-label="下一則代禱事項">
+              <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </article>
   </div>
 </section>
 
 <!-- ============================ SECTION 2 · 奉獻支持 ============================ -->
 <section class="section section-give" id="give-support" aria-labelledby="serve-give-title" data-surface="dark"
          data-flow-palette="#294354 | #1A2E40 | rgba(49,87,213,.20) | 50% 92%">
-  <div class="wrap">
-    <div class="section-head section-head--on-dark reveal">
-      <div class="section-num">SUPPORT</div>
-      <div class="section-eyebrow">奉獻支持</div>
-      <h2 id="serve-give-title">灌溉長遠的關顧事工</h2>
-      <p class="lead">隱哈歌利的運作仰賴主內肢體的愛心支持。您的每一筆奉獻，將直接用於推動具體關顧專案與維持平台的日常行政營運。</p>
+  <div class="wrap serve-feature serve-feature--give">
+    <div class="serve-feature__copy">
+      <div class="section-head section-head--on-dark reveal">
+        <div class="section-eyebrow serve-section-label">02 奉獻支持 Support</div>
+        <h2 id="serve-give-title">灌溉長遠的關顧事工</h2>
+        <p class="lead">隱哈歌利的運作仰賴主內肢體的愛心支持。<br>您的每一筆奉獻，將直接用於推動具體關顧專案與維持平台的日常行政營運。</p>
+      </div>
+      <a class="btn btn-primary reveal" href="give.html">
+        前往線上奉獻
+        <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
+      </a>
     </div>
-    <a class="btn btn-primary reveal" href="give.html">
-      前往線上奉獻
-      <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
-    </a>
+    <figure class="flow-figure flow-figure--mask serve-feature__figure reveal" data-flow-mask="07-current" data-flow-parallax aria-hidden="true">
+      <div class="flow-figure__frame">
+        <img src="assets/img/serve-giving.webp" alt="" width="960" height="640" loading="lazy" decoding="async">
+      </div>
+    </figure>
   </div>
 </section>
 
 <!-- ============================ SECTION 3 · 專業服事 ============================ -->
 <section class="section section-fields" id="fields" aria-labelledby="serve-professional-title" data-surface="dark"
          data-flow-palette="#294354 | #1A2E40 | rgba(49,87,213,.20) | 50% 92%">
-  <div class="wrap">
+  <div class="wrap serve-fields__overview">
     <div class="section-head section-head--on-dark reveal">
-      <div class="section-num">RESOURCES</div>
-      <div class="section-eyebrow">專業服事</div>
-      <h2 id="serve-professional-title"><span class="kw">專業關顧：</span><br class="br-mobile"><span class="kw">用專業恩賜</span><wbr><span class="kw">加入網絡</span></h2>
-      <span class="section-title-line" data-team-line aria-hidden="true"></span>
+      <div class="section-eyebrow serve-section-label">03 專業服事 Resource</div>
+      <h2 id="serve-professional-title"><span class="kw">用專業恩賜</span><wbr><span class="kw">加入網絡</span></h2>
       <p class="lead">我們依據宣教士關顧架構，整合 8 個專業領域。透過您的專業恩賜服事跨文化同工。</p>
     </div>
 
-    <h3 class="serve-fields-title">八大專業服事</h3>
+    <div class="serve-fields__ponds">
+      <!-- 八個領域各自是一塊獨立生成的水窪：8～11 個隨機擾動的頂點，
+           再用 Catmull-Rom 平滑成閉合曲線（見 <defs>），形狀彼此都不一樣。
+           位置與大小是手排的，讓它們互相咬合成一片池塘。 -->
+      <div class="pond-field" data-pond-field>
+          <button type="button" class="pond pond--body" data-pond
+                  style="--l:0%; --t:2%; --w:30%; --ar:1.05; --z:1;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">生理／</span><span class="kw">醫療照顧</span></span>
+              <ul class="pond__items">
+                <li>醫師</li>
+                <li>護理師</li>
+                <li>物理治療</li>
+                <li>各類健康諮詢</li>
+              </ul>
+            </span>
+          </button>
 
-    <!-- 八個領域各自是一塊獨立生成的水窪：8～11 個隨機擾動的頂點，
-         再用 Catmull-Rom 平滑成閉合曲線（見 <defs>），形狀彼此都不一樣。
-         位置與大小是手排的，讓它們互相咬合成一片池塘。 -->
-    <div class="pond-field" data-pond-field>
-        <button type="button" class="pond pond--body" data-pond
-                style="--l:0%; --t:2%; --w:30%; --ar:1.05; --z:1;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">生理／</span><span class="kw">醫療照顧</span></span>
-            <ul class="pond__items">
-              <li>醫師</li>
-              <li>護理師</li>
-              <li>物理治療</li>
-              <li>各類健康諮詢</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--mind" data-pond
+                  style="--l:25%; --t:9%; --w:27%; --ar:1.12; --z:2;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">諮商／</span><span class="kw">心理照顧</span></span>
+              <ul class="pond__items">
+                <li>諮商心理師</li>
+                <li>臨床心理師</li>
+                <li>debrefing</li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--mind" data-pond
-                style="--l:25%; --t:9%; --w:27%; --ar:1.12; --z:2;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">諮商／</span><span class="kw">心理照顧</span></span>
-            <ul class="pond__items">
-              <li>諮商心理師</li>
-              <li>臨床心理師</li>
-              <li>debrefing</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--spirit" data-pond
+                  style="--l:47%; --t:1%; --w:24%; --ar:0.95; --z:3;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">牧養／</span><span class="kw">靈性照顧</span></span>
+              <ul class="pond__items">
+                <li>靈程導引</li>
+                <li>牧靈諮商</li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--spirit" data-pond
-                style="--l:47%; --t:1%; --w:24%; --ar:0.95; --z:3;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">牧養／</span><span class="kw">靈性照顧</span></span>
-            <ul class="pond__items">
-              <li>靈程導引</li>
-              <li>牧靈諮商</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--crisis" data-pond
+                  style="--l:66%; --t:7%; --w:25%; --ar:1.08; --z:4;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">危機／</span><span class="kw">突發應變</span></span>
+              <ul class="pond__items">
+                <li>危機減壓</li>
+                <li>創傷復原</li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--crisis" data-pond
-                style="--l:66%; --t:7%; --w:25%; --ar:1.08; --z:4;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">危機／</span><span class="kw">突發應變</span></span>
-            <ul class="pond__items">
-              <li>危機減壓</li>
-              <li>創傷復原</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--admin" data-pond
+                  style="--l:2%; --t:38%; --w:35%; --ar:1.0; --z:5;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">財務／</span><span class="kw">行政後勤</span></span>
+              <ul class="pond__items">
+                <li>財務顧問</li>
+                <li>保險諮詢</li>
+                <li>會計稅務</li>
+                <li>法律諮詢</li>
+                <li>空間與住宿提供<span class="kw">（如 MissionBnB）</span></li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--admin" data-pond
-                style="--l:2%; --t:38%; --w:35%; --ar:1.0; --z:5;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">財務／</span><span class="kw">行政後勤</span></span>
-            <ul class="pond__items">
-              <li>財務顧問</li>
-              <li>保險諮詢</li>
-              <li>會計稅務</li>
-              <li>法律諮詢</li>
-              <li>空間與住宿提供<span class="kw">（如 MissionBnB）</span></li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--team" data-pond
+                  style="--l:30%; --t:45%; --w:28%; --ar:1.05; --z:6;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">團隊建立／</span><span class="kw">人際照顧</span></span>
+              <ul class="pond__items">
+                <li>團隊建造</li>
+                <li>衝突調解</li>
+                <li>溝通培訓</li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--team" data-pond
-                style="--l:30%; --t:45%; --w:28%; --ar:1.05; --z:6;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">團隊建立／</span><span class="kw">人際照顧</span></span>
-            <ul class="pond__items">
-              <li>團隊建造</li>
-              <li>衝突調解</li>
-              <li>溝通培訓</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--family" data-pond
+                  style="--l:53%; --t:40%; --w:26%; --ar:1.0; --z:7;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">家庭／</span><span class="kw">宣教士子女</span></span>
+              <ul class="pond__items">
+                <li>TCK升學諮詢</li>
+                <li>TCK心理照顧</li>
+              </ul>
+            </span>
+          </button>
 
-        <button type="button" class="pond pond--family" data-pond
-                style="--l:53%; --t:40%; --w:26%; --ar:1.0; --z:7;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">家庭／</span><span class="kw">宣教士子女</span></span>
-            <ul class="pond__items">
-              <li>TCK升學諮詢</li>
-              <li>TCK心理照顧</li>
-            </ul>
-          </span>
-        </button>
-
-        <button type="button" class="pond pond--equip" data-pond
-                style="--l:74%; --t:47%; --w:20%; --ar:1.0; --z:8;"
-                aria-expanded="false">
-          <span class="pond__shape" aria-hidden="true"></span>
-          <span class="pond__inner">
-            <span class="pond__name"><span class="kw">裝備／</span><span class="kw">職涯發展</span></span>
-            <ul class="pond__items">
-              <li>教練（Coaching）</li>
-            </ul>
-          </span>
-        </button>
+          <button type="button" class="pond pond--equip" data-pond
+                  style="--l:74%; --t:47%; --w:20%; --ar:1.0; --z:8;"
+                  aria-expanded="false">
+            <span class="pond__shape" aria-hidden="true"></span>
+            <span class="pond__inner">
+              <span class="pond__name"><span class="kw">裝備／</span><span class="kw">職涯發展</span></span>
+              <ul class="pond__items">
+                <li>教練（Coaching）</li>
+              </ul>
+            </span>
+          </button>
+      </div>
     </div>
   </div>
-  <section class="section section-practices serve-process">
-    <div class="wrap serve-process__layout">
-      <div class="section-head section-head--on-dark reveal">
-        <div class="section-eyebrow">PROCESS</div>
-        <h3>招募流程</h3>
-        <p class="lead">我們希望同工的服事是長久且合適的。所以我們以陪伴的方式，與您一起確認呼召、預備生命、找到位置。</p>
-      </div>
-      <figure class="flow-figure flow-figure--mask serve-process__figure" data-flow-mask="02-embrace" data-flow-parallax>
-        <div class="flow-figure__frame">
-          <img src="assets/img/serve-recruitment.webp" alt="兩人一起整理桌上的筆記和資料" width="720" height="480" loading="lazy" decoding="async">
+  <div class="wrap">
+    <div class="serve-fields__followup">
+      <section class="section section-practices serve-process" aria-label="招募流程">
+        <div class="serve-process__timeline">
+          <svg class="serve-process__curve" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+            <path vector-effect="non-scaling-stroke" pathLength="1" d="M0 40 C85 40 126 33 200 28 S420 7 600 20 S845 40 1000 33 S1130 22 1200 25"/>
+          </svg>
+          <ol class="serve-steps" role="list">
+            <li>
+              <span class="serve-steps__number" aria-hidden="true">01</span>
+              <h3>申請與評估</h3>
+              <p>填寫意願表，與我們進行初步認識，了解您的呼召與專業背景。</p>
+            </li>
+            <li>
+              <span class="serve-steps__number" aria-hidden="true">02</span>
+              <h3>裝備與加入</h3>
+              <p>透過短期培訓與宣教關顧理解的培力，預備您進入服事的位置。建立對前線工作的基本理解。</p>
+            </li>
+            <li>
+              <span class="serve-steps__number" aria-hidden="true">03</span>
+              <h3>媒合服事</h3>
+              <p>依照您的時間、技能與興趣，媒合合適的宣教士關顧需要，開始長期陪伴的關係。</p>
+            </li>
+          </ol>
         </div>
-      </figure>
-      <ol class="serve-steps" role="list">
-        <li>
-          <span class="serve-steps__number" aria-hidden="true">01</span>
-          <h4>申請與評估</h4>
-          <p>填寫意願表，與我們進行初步認識，了解您的呼召與專業背景。</p>
-        </li>
-        <li>
-          <span class="serve-steps__number" aria-hidden="true">02</span>
-          <h4>裝備與加入</h4>
-          <p>透過短期培訓與宣教關顧理解的培力，預備您進入服事的位置。建立對前線工作的基本理解。</p>
-        </li>
-        <li>
-          <span class="serve-steps__number" aria-hidden="true">03</span>
-          <h4>媒合服事</h4>
-          <p>依照您的時間、技能與興趣，媒合合適的宣教士關顧需要，開始長期陪伴的關係。</p>
-        </li>
-      </ol>
-    </div>
-  </section>
+      </section>
 
-  <section class="section" id="skill-match">
-    <div class="wrap">
-      <div class="section-head section-head--on-dark reveal">
-        <div class="section-eyebrow">SKILL MATCH · 技能媒合</div>
-        <h3>填寫意願表</h3>
-        <p class="lead">告訴我們您的恩賜與時間，<br class="br-mobile">我們會在三個工作天內回覆。</p>
-      </div>
-      <details class="skill-match-disclosure">
-        <summary class="btn btn-primary">填寫服事意願表</summary>
-        <div class="skill-match-form">
-          <p><a class="link-arrow" href="https://docs.google.com/forms/d/e/1FAIpQLSfh8WkvaEi9-B1lkZQBnzXinY60dUn64hXIpxkQTUKu1T3IKg/viewform" target="_blank" rel="noopener">在新分頁開啟技能媒合表單 <span class="link-arrow__icon" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span></a></p>
-          <iframe
-            src="https://docs.google.com/forms/d/e/1FAIpQLSfh8WkvaEi9-B1lkZQBnzXinY60dUn64hXIpxkQTUKu1T3IKg/viewform?embedded=true"
-            title="技能媒合意願表"
-            loading="lazy"
-            height="1000">
-          </iframe>
+      <section class="section" id="skill-match" aria-labelledby="skill-match-title">
+        <div class="skill-match__layout">
+          <div class="section-head section-head--on-dark reveal">
+            <h3 id="skill-match-title">準備好<br class="br-mobile">踏出第一步了嗎？</h3>
+            <p class="lead">告訴我們您的恩賜與時間，我們會在三個工作天內回覆。</p>
+          </div>
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfh8WkvaEi9-B1lkZQBnzXinY60dUn64hXIpxkQTUKu1T3IKg/viewform" target="_blank" rel="noopener">
+            申請服事意願表
+            <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          </a>
         </div>
-      </details>
+      </section>
     </div>
-  </section>
+  </div>
 </section>
 
 </main>
@@ -904,6 +1075,49 @@
 <script src="assets/js/flow.js"></script>
 
 <script>
+/* 代禱事項可手動翻閱；未執行 JS 時保留完整清單。 */
+(function () {
+  const panel = document.querySelector('.watch-card__pray');
+  const items = [...panel.querySelectorAll('li')];
+  const prev = panel.querySelector('[data-prayer-prev]');
+  const next = panel.querySelector('[data-prayer-next]');
+  const count = panel.querySelector('[data-prayer-count]');
+  const topic = panel.querySelector('[data-prayer-topic]');
+  let active = 0;
+
+  function show(index) {
+    active = (index + items.length) % items.length;
+    items.forEach((item, position) => item.classList.toggle('is-current', position === active));
+    const current = String(active + 1).padStart(2, "0");
+    const total = String(items.length).padStart(2, "0");
+    topic.textContent = items[active].dataset.topic;
+    topic.hidden = false;
+    count.textContent = `${current} / ${total}`;
+  }
+
+  prev.addEventListener('click', () => show(active - 1));
+  next.addEventListener('click', () => show(active + 1));
+  show(0);
+  panel.classList.add('is-enhanced');
+  panel.querySelector('.watch-prayer-controls').hidden = false;
+})();
+
+/* 捲入畫面後繪製一次曲線。 */
+(function () {
+  if (!matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)').matches ||
+      !('IntersectionObserver' in window)) return;
+
+  const timeline = document.querySelector('.serve-process__timeline');
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    timeline.classList.replace('is-waiting', 'is-arriving');
+    observer.disconnect();
+  }, { threshold: .25 });
+
+  timeline.classList.add('is-waiting');
+  observer.observe(timeline);
+})();
+
 /* 水窪：點一下浮起放大，再點一下收回；一次只浮一塊。
    純 DOM，不相依 GSAP。 */
 (function () {
