@@ -9,11 +9,14 @@
     <nav class="nav" id="nav">
       <a class="nav-link" href="index.html"     data-page="home">首頁</a>
       <a class="nav-link" href="about.html"     data-page="about">關於我們</a>
-      <details class="participation-menu" id="participationMenu">
-        <summary class="nav-link participation-toggle" aria-controls="participationPanel" aria-expanded="false">
-          參與我們
-          <svg class="nav-link__chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-        </summary>
+      <div class="participation-menu" id="participationMenu">
+        <!-- 文字是連結（直接進參與我們頁），只有箭頭負責展開 mega menu -->
+        <span class="nav-link participation-trigger">
+          <a class="participation-link" href="serve.html">參與我們</a>
+          <button class="participation-toggle" type="button" aria-controls="participationPanel" aria-expanded="false" aria-label="展開參與我們選單">
+            <svg class="nav-link__chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </button>
+        </span>
         <div class="participation-panel" id="participationPanel">
           <div class="participation-group">
             <p>我是宣教士</p>
@@ -35,7 +38,7 @@
             </ul>
           </div>
         </div>
-      </details>
+      </div>
       <a class="nav-link" href="give.html" data-page="give">奉獻支持</a>
     </nav>
   </div>
