@@ -146,6 +146,30 @@ initializeAppCheck(app, {
 部署程式碼與發布 Firestore 規則是首次上線必要步驟；之後新增、修改或發布資料
 都直接更新 Firestore，**不需要再次部署網站**。
 
+## 4-1. 首頁事工報告與代禱事項（只用 Firestore）
+
+這兩個功能**不使用 Firebase Storage**（Storage 需要付費的 Blaze 方案），
+檔案全部轉成壓縮圖片存在 Firestore，免費方案即可使用。
+第一次使用前，只需要**重新發布 `firestore.rules`**（見第 1 節）。
+
+### 事工報告（index.html #slides）
+
+- 後台「事工報告」（`admin.html#slides`）選 PDF 後，瀏覽器會用 PDF.js 把每一頁
+  轉成圖片（長邊 1600 px、壓縮到每頁 1 MB 以內），一頁一筆存進 `reportPages`。
+- `siteContent/homeSlides` 記錄目前的版本、名稱、頁數與頁面比例；
+  上傳新報告後，舊版本的頁面會自動刪除。
+- 首頁只讀圖片，看到哪頁才讀哪頁；前台沒有 PDF 檔，也不提供下載。
+- 上限 60 頁。免費方案每天 5 萬次讀取，每位訪客約用掉「翻閱頁數 + 1」次。
+
+### 代禱事項（serve.html #watch）
+
+- 後台「代禱事項」（`admin.html#prayers`）的文章存在 `prayerArticles`。
+- 照片上傳時縮到長邊 900 px 並壓縮，直接存在文章的 `imageUrl` 欄位。
+- 訪客只讀得到 `published == true` 的文章；沒有任何已發布文章時，
+  服事頁顯示 HTML 裡寫死的預設內容。
+
+---
+
 ## 5. 上線前檢查清單
 
 - [ ] Firebase Console 專案與 `assets/js/firebase-config.js` 中的專案 ID 相符。

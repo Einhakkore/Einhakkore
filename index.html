@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/flow.css">
+  <link rel="stylesheet" href="assets/css/home-slides-faq.css">
 
   <!-- 結構化資料：NGO / Organization。之後 sameAs 填入社群連結 -->
   <script type="application/ld+json">
@@ -54,6 +55,33 @@
       "TODO_YOUTUBE_URL"
     ]
   }
+  </script>
+  <!-- 結構化資料：FAQPage（與首頁 #faq 區塊內容一致，改題目時兩邊一起改） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "隱哈歌利 En-hakkore 是什麼樣的事工？",
+        "acceptedAnswer": { "@type": "Answer", "text": "隱哈歌利（En-hakkore，意為「求告者之泉」，出自士師記 15:19）是一個為跨文化宣教士提供陪伴、資源整合與關顧網絡的支持事工。我們透過推廣了解（Research）、資源整合（Integrate）與關顧陪伴（Accompany）三個方向，成為宣教士在後方穩定的支持。" } },
+      { "@type": "Question", "name": "宣教士可以向隱哈歌利尋求哪些協助？",
+        "acceptedAnswer": { "@type": "Answer", "text": "我們整合心理、醫療、財務規劃等不同專業領域的基督徒資源，依照宣教士的實際需要主動媒合，也為回國述職或轉換期的宣教夥伴協尋住宿。你可以透過聯絡表單告訴我們你的需要。" } },
+      { "@type": "Question", "name": "什麼是 MissionBNB 宣教士住宿？",
+        "acceptedAnswer": { "@type": "Answer", "text": "MissionBNB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在宣教住宿頁瀏覽目前的房源；如果你願意提供住宿空間，也歡迎與我們聯繫。" } },
+      { "@type": "Question", "name": "我是專業人士，可以如何加入資源整合平台？",
+        "acceptedAnswer": { "@type": "Answer", "text": "無論你的專業是心理諮商、醫療、財務、教育或其他領域，都可以在參與我們頁面填寫專業資源表單。我們會在宣教士有相關需要時，與你聯繫並協助媒合。" } },
+      { "@type": "Question", "name": "如何奉獻支持，或為宣教士代禱？",
+        "acceptedAnswer": { "@type": "Answer", "text": "你可以透過奉獻支持頁面了解奉獻方式，也可以加入禱告同行，或訂閱我們的代禱信，定期收到宣教士的代禱事項與事工更新。" } }
+    ]
+  }
+  </script>
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q91DCHM5YC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q91DCHM5YC');
   </script>
 </head>
 <body data-page="home" data-flow="sections">
@@ -113,6 +141,8 @@
     <div class="orbit reveal">
       <div class="orbit-stage">
         <svg class="orbit-svg" viewBox="0 0 800 800" role="img" aria-label="三個環繞核心運轉的節點：RESEARCH、INTEGRATE、ACCOMPANY">
+          <!-- 整組以中心 (400,400) 放大 1.2 倍；版面框不變，圓圈視覺變大 -->
+          <g class="orbit-scale" transform="translate(400 400) scale(1.2) translate(-400 -400)">
           <circle class="orbit-ring" cx="400" cy="400" r="260"/>
 
           <circle class="orbit-core-halo" cx="400" cy="400" r="126"/>
@@ -158,6 +188,7 @@
               </g>
             </g>
           </g>
+          </g>
         </svg>
       </div>
 
@@ -202,7 +233,7 @@
         <h2 class="amber">一處安穩身心的<br>歇腳之處。</h2>
         <p>透過「Mission BnB」計畫，我們為跨文化宣教士回國述職或處於轉換期的宣教夥伴，提供一處安心落腳的居住空間。這裡不只是暫時的住所，更是一個充滿接納、供身心靈安穩甦醒的港灣。</p>
         <p>用踏實的關懷，接住前線的疲憊。每一處空間的背後，都凝聚著後方群體的支持，讓宣教士在轉換的脆弱期中，能誠實地面對自我的節奏，好好休息、重新出發。</p>
-        <a class="btn btn-secondary" href="give.html">了解宣教住宿 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h12m-5-5 5 5-5 5"/></svg></a>
+        <a class="btn btn-secondary" href="housing.html">了解宣教住宿 <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h12m-5-5 5 5-5 5"/></svg></a>
       </div>
     </div>
   </div>
@@ -249,6 +280,94 @@
   </div>
 </section>
 
+<!-- 事工報告：後台（admin.html#slides）上傳 PDF 時已把每頁轉成圖片存在 Firestore，這裡逐頁讀圖做成 carousel。
+     資料來源：siteContent/homeSlides（版本、頁數）→ reportPages/{版本}_{頁碼}。邏輯在 assets/js/home-slides.js -->
+<section class="section home-slides" id="slides" data-surface="dark"
+         data-flow-palette="#16273A | #101D29 | rgba(91,168,196,.18) | 80% 30%">
+  <div class="wrap">
+    <div class="section-head section-head--center section-head--on-dark reveal">
+      <div class="section-num">Report</div>
+      <div class="section-eyebrow">事工報告</div>
+      <h2 id="slidesTitle">去年，我們執行了這些事工</h2>
+    </div>
+
+    <div class="slides-viewer reveal" data-slides role="region" aria-roledescription="carousel" aria-labelledby="slidesTitle" tabindex="0">
+      <p class="slides-name" data-slides-name hidden></p>
+      <div class="slides-stage">
+        <div class="slides-track" data-slides-track></div>
+        <p class="slides-status" data-slides-status role="status">報告載入中…</p>
+        <!-- 全螢幕時才顯示：兩側箭頭 -->
+        <button class="slides-side slides-side--prev" type="button" data-slides-prev aria-label="上一頁">
+          <svg width="22" height="20" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6H1m5-5L1 6l5 5"/></svg>
+        </button>
+        <button class="slides-side slides-side--next" type="button" data-slides-next aria-label="下一頁">
+          <svg width="22" height="20" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12m-5-5 5 5-5 5"/></svg>
+        </button>
+      </div>
+      <!-- 全螢幕時才顯示：頁碼 dots -->
+      <div class="slides-dots" data-slides-dots role="tablist" aria-label="選擇頁面"></div>
+      <div class="slides-controls" data-slides-controls hidden>
+        <button class="slides-btn" type="button" data-slides-prev aria-label="上一頁">
+          <svg width="18" height="16" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6H1m5-5L1 6l5 5"/></svg>
+        </button>
+        <span class="slides-counter" aria-live="polite"><span data-slides-current>1</span> / <span data-slides-total>1</span></span>
+        <button class="slides-btn" type="button" data-slides-next aria-label="下一頁">
+          <svg width="18" height="16" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12m-5-5 5 5-5 5"/></svg>
+        </button>
+        <button class="slides-btn slides-btn--fs" type="button" data-slides-fullscreen aria-label="全螢幕檢視" aria-pressed="false">
+          <svg class="slides-fs-enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg class="slides-fs-exit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ：<details name="faq"> 讓瀏覽器原生做到「一次只開一題」；內容同步寫在 <head> 裡的 FAQPage JSON-LD，改題目時兩邊一起改 -->
+<section class="section home-faq" id="faq" data-surface="dark"
+         data-flow-palette="#101D29 | #0F1B25 | rgba(255,186,73,.14) | 20% 80%">
+  <div class="wrap">
+    <div class="section-head section-head--center section-head--on-dark reveal">
+      <div class="section-num">FAQ</div>
+      <div class="section-eyebrow">常見問題</div>
+      <h2>關於隱哈歌利，你可能想知道</h2>
+    </div>
+
+    <div class="faq-list reveal">
+      <details class="faq-item" name="faq" open>
+        <summary><h3>隱哈歌利 En-hakkore 是什麼樣的事工？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">
+          <p>隱哈歌利（En-hakkore，意為「求告者之泉」，出自士師記 15:19）是一個為跨文化宣教士提供陪伴、資源整合與關顧網絡的支持事工。我們透過推廣了解（Research）、資源整合（Integrate）與關顧陪伴（Accompany）三個方向，成為宣教士在後方穩定的支持。</p>
+        </div>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>宣教士可以向隱哈歌利尋求哪些協助？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">
+          <p>我們整合心理、醫療、財務規劃等不同專業領域的基督徒資源，依照宣教士的實際需要主動媒合，也為回國述職或轉換期的宣教夥伴協尋住宿。你可以透過<a href="contact.html#contactForm">聯絡表單</a>告訴我們你的需要。</p>
+        </div>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>什麼是 MissionBNB 宣教士住宿？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">
+          <p>MissionBNB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在<a href="housing.html">宣教住宿頁</a>瀏覽目前的房源；如果你願意提供住宿空間，也歡迎<a href="contact.html?topic=hosting#contactForm">與我們聯繫</a>。</p>
+        </div>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>我是專業人士，可以如何加入資源整合平台？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">
+          <p>無論你的專業是心理諮商、醫療、財務、教育或其他領域，都可以在<a href="serve.html#skill-match">參與我們</a>頁面填寫專業資源表單。我們會在宣教士有相關需要時，與你聯繫並協助媒合。</p>
+        </div>
+      </details>
+      <details class="faq-item" name="faq">
+        <summary><h3>如何奉獻支持，或為宣教士代禱？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">
+          <p>你可以透過<a href="give.html">奉獻支持</a>頁面了解奉獻方式，也可以<a href="serve.html#watch">加入禱告同行</a>，或<a href="https://enhakkore.substack.com/" target="_blank" rel="noopener">訂閱我們的代禱信</a>，定期收到宣教士的代禱事項與事工更新。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
 <!-- 訂閱區直接寫在頁面裡（不用 partial）：它是這一頁由深轉亮的那一段，
      需要自己宣告 data-surface 與 palette，捲動到這裡時整片背景轉成「光」。 -->
 <section class="newsletter" data-surface="light"
@@ -275,5 +394,6 @@
 <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="assets/js/flow.js"></script>
+<script type="module" src="assets/js/home-slides.js"></script>
 </body>
 </html>

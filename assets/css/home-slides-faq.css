@@ -1,0 +1,296 @@
+/* ============================================================
+   首頁：事工簡報（PDF carousel）＋ 常見問題（accordion）
+   兩段都放在深底（data-surface="dark"），顏色一律吃 --surface-*。
+   ============================================================ */
+
+/* -----------------------------------------------------------
+   SLIDES — PDF 簡報 carousel
+   ----------------------------------------------------------- */
+.home-slides .section-head { margin-bottom: clamp(32px, 5vh, 56px); }
+
+.slides-viewer {
+  max-width: 960px;
+  margin: 0 auto;
+  outline: none;
+}
+.slides-viewer:focus-visible .slides-stage {
+  box-shadow: 0 0 0 2px var(--surface-accent);
+}
+
+.slides-stage {
+  position: relative;
+  overflow: hidden;
+  /* 尚未知道 PDF 比例前先用 16:9 撐住，載入後由 JS 改成第一頁的比例 */
+  aspect-ratio: var(--slides-ratio, 16 / 9);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-card, 4px);
+  background: rgba(255, 255, 255, .04);
+  touch-action: pan-y;
+}
+.slides-track {
+  display: flex;
+  height: 100%;
+  transition: transform .5s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+.slides-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.slides-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--white);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.slides-status {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0; padding: 24px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--surface-fg-3);
+}
+.slides-status[hidden] { display: none; }
+
+.slides-controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.slides-controls[hidden] { display: none; }
+.slides-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px;
+  border: 1px solid var(--surface-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--surface-fg);
+  cursor: pointer;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, opacity .25s ease;
+}
+.slides-btn:hover:not(:disabled),
+.slides-btn:focus-visible {
+  border-color: var(--surface-accent);
+  color: var(--surface-accent);
+  outline: none;
+}
+.slides-btn:disabled { opacity: .3; cursor: default; }
+.slides-counter {
+  min-width: 64px;
+  text-align: center;
+  font-family: var(--font-en);
+  font-size: var(--fs-md);
+  letter-spacing: .08em;
+  color: var(--surface-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 報告名稱 */
+.slides-name {
+  margin: 0 0 14px;
+  text-align: center;
+  font-family: var(--font-brand); font-weight: var(--fw-semibold);
+  font-size: var(--fs-xl);
+  letter-spacing: var(--ls-wide);
+  color: var(--surface-fg-2);
+}
+.slides-name[hidden] { display: none; }
+
+/* 一般狀態：兩側箭頭與 dots 收起，只用下方控制列 */
+.slides-side,
+.slides-dots { display: none; }
+.slides-btn--fs { margin-left: 8px; }
+.slides-fs-exit { display: none; }
+
+/* -----------------------------------------------------------
+   全螢幕：原生 :fullscreen 與頁內 fallback 共用 .is-fullscreen
+   ----------------------------------------------------------- */
+.slides-viewer.is-fullscreen {
+  /* 頁內 fallback 時要鋪滿視窗；.reveal 的 transform / filter 會讓 fixed 失效，一併拿掉 */
+  position: fixed; inset: 0;
+  z-index: 1000;
+  max-width: none;
+  margin: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px;
+  padding: 24px clamp(56px, 7vw, 96px);
+  background: var(--navy-950, #0B1116);
+  color: var(--white);
+  transform: none; filter: none; will-change: auto;
+  opacity: 1;
+}
+.slides-viewer.is-fullscreen .slides-name { margin: 0; color: rgba(255, 255, 255, .82); }
+.slides-viewer.is-fullscreen .slides-stage {
+  width: min(100%, calc((100dvh - 140px) * var(--slides-ratio-num, 1.7778)));
+  flex: 0 0 auto;
+  border-color: rgba(255, 255, 255, .12);
+}
+
+.slides-viewer.is-fullscreen .slides-side {
+  position: fixed; top: 50%;
+  z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px;
+  margin-top: -26px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  background: rgba(11, 17, 22, .55);
+  color: var(--white);
+  cursor: pointer;
+  transition: border-color .25s ease, color .25s ease, opacity .25s ease;
+}
+.slides-viewer.is-fullscreen .slides-side--prev { left: clamp(8px, 2vw, 24px); }
+.slides-viewer.is-fullscreen .slides-side--next { right: clamp(8px, 2vw, 24px); }
+.slides-viewer.is-fullscreen .slides-side:hover:not(:disabled),
+.slides-viewer.is-fullscreen .slides-side:focus-visible {
+  border-color: var(--amber-500); color: var(--amber-500); outline: none;
+}
+.slides-viewer.is-fullscreen .slides-side:disabled { opacity: .25; cursor: default; }
+
+.slides-viewer.is-fullscreen .slides-dots {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 4px;
+  max-width: min(90vw, 720px);
+}
+.slides-dot {
+  position: relative;
+  width: 22px; height: 22px; /* 點擊範圍；實際的點畫在 ::before */
+  padding: 0; border: 0; background: none;
+  cursor: pointer;
+}
+.slides-dot::before {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .32);
+  transition: background-color .25s ease, transform .25s ease;
+}
+.slides-dot:hover::before { background: rgba(255, 255, 255, .7); }
+.slides-dot.is-active::before { background: var(--amber-500); transform: scale(1.35); }
+.slides-dot:focus-visible { outline: 2px solid var(--amber-500); outline-offset: -2px; border-radius: 50%; }
+
+/* 全螢幕時下方控制列只留「離開全螢幕」，移到右上角 */
+.slides-viewer.is-fullscreen .slides-controls { margin: 0; }
+.slides-viewer.is-fullscreen .slides-controls > :not(.slides-btn--fs) { display: none; }
+.slides-viewer.is-fullscreen .slides-btn--fs {
+  position: fixed; top: 16px; right: 16px; z-index: 3;
+  margin: 0;
+  border-color: rgba(255, 255, 255, .35);
+  color: var(--white);
+  background: rgba(11, 17, 22, .55);
+}
+.slides-viewer.is-fullscreen .slides-fs-enter { display: none; }
+.slides-viewer.is-fullscreen .slides-fs-exit { display: block; }
+
+/* 頁內 fallback 全螢幕時鎖住背景捲動 */
+html.slides-fs-lock, html.slides-fs-lock body { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .slides-viewer.is-fullscreen { padding: 64px 12px 24px; }
+  .slides-viewer.is-fullscreen .slides-stage { width: min(100%, calc((100dvh - 160px) * var(--slides-ratio-num, 1.7778))); }
+  .slides-viewer.is-fullscreen .slides-side { width: 44px; height: 44px; margin-top: -22px; top: auto; bottom: 20px; }
+}
+
+@media (max-width: 640px) {
+  .slides-controls { gap: 16px; margin-top: 14px; }
+  .slides-btn { width: 44px; height: 44px; }
+}
+
+/* -----------------------------------------------------------
+   FAQ — accordion（原生 <details name="faq">）
+   ----------------------------------------------------------- */
+.home-faq .section-head { margin-bottom: clamp(32px, 5vh, 56px); }
+
+.faq-list {
+  max-width: 820px;
+  margin: 0 auto;
+  border-top: 1px solid var(--surface-line);
+}
+.faq-item { border-bottom: 1px solid var(--surface-line); }
+
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px;
+  padding: 24px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--surface-accent);
+  outline-offset: 4px;
+}
+.faq-item summary h3 {
+  margin: 0;
+  font-family: var(--font-brand); font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-wide);
+  color: var(--surface-fg);
+  transition: color .25s ease;
+}
+.faq-item summary:hover h3,
+.faq-item[open] summary h3 { color: var(--surface-accent); }
+
+/* 「＋」轉成「－」 */
+.faq-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px; height: 18px;
+  color: var(--surface-accent);
+}
+.faq-icon::before,
+.faq-icon::after {
+  content: "";
+  position: absolute; left: 0; top: 50%;
+  width: 100%; height: 1.5px;
+  margin-top: -.75px;
+  background: currentColor;
+  transition: transform .3s ease;
+}
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item[open] .faq-icon::after { transform: rotate(0); }
+
+.faq-answer {
+  padding: 0 44px 28px 4px;
+}
+.faq-answer p {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-loose);
+  color: var(--surface-fg-2);
+}
+.faq-answer a {
+  color: var(--surface-accent);
+  text-underline-offset: 3px;
+}
+
+/* 展開動畫：支援 ::details-content 的瀏覽器才做高度過場，其他直接開合 */
+@supports selector(::details-content) {
+  .faq-list { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size .35s ease, content-visibility .35s allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; }
+}
+
+@media (max-width: 640px) {
+  .faq-item summary { padding: 20px 2px; gap: 16px; }
+  .faq-item summary h3 { font-size: var(--fs-xl); }
+  .faq-answer { padding: 0 2px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slides-track { transition: none; }
+  .faq-item::details-content { transition: none; }
+}

@@ -660,7 +660,7 @@
     "name": "參與我們 · 隱哈歌利",
     "url": "volunteer.html",
     "inLanguage": "zh-Hant",
-    "description": "招募同工三步驟：申請與評估、裝備與加入、媒合服事。",
+    "description": "招募同工三步驟：填寫意願表、裝備與加入、媒合服事。",
     "about": { "@id": "#org" },
     "mainEntity": {
       "@type": "NGO",
@@ -677,6 +677,14 @@
       ]
     }
   }
+  </script>
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q91DCHM5YC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q91DCHM5YC');
   </script>
 </head>
 <body data-page="serve" data-flow="sections">
@@ -1034,8 +1042,8 @@
           <ol class="serve-steps" role="list">
             <li>
               <span class="serve-steps__number" aria-hidden="true">01</span>
-              <h3>申請與評估</h3>
-              <p>填寫意願表，與我們進行初步認識，了解您的呼召與專業背景。</p>
+              <h3>填寫意願表</h3>
+              <p>分享您的呼召、專業背景與可投入的時間，讓我們初步認識您。</p>
             </li>
             <li>
               <span class="serve-steps__number" aria-hidden="true">02</span>
@@ -1055,10 +1063,10 @@
         <div class="skill-match__layout">
           <div class="section-head section-head--on-dark reveal">
             <h3 id="skill-match-title">準備好<br class="br-mobile">踏出第一步了嗎？</h3>
-            <p class="lead">告訴我們您的恩賜與時間，我們會在三個工作天內回覆。</p>
+            <p class="lead">告訴我們您的恩賜與時間，我們會盡快回覆。</p>
           </div>
           <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfh8WkvaEi9-B1lkZQBnzXinY60dUn64hXIpxkQTUKu1T3IKg/viewform" target="_blank" rel="noopener">
-            申請服事意願表
+            填寫意願表
             <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg>
           </a>
         </div>
@@ -1073,19 +1081,24 @@
 
 <script src="assets/js/site.js"></script>
 <script src="assets/js/flow.js"></script>
+<script type="module" src="assets/js/serve-prayers.js"></script>
 
 <script>
-/* 代禱事項可手動翻閱；未執行 JS 時保留完整清單。 */
-(function () {
-  const panel = document.querySelector('.watch-card__pray');
-  const items = [...panel.querySelectorAll('li')];
+/* 代禱事項可手動翻閱；未執行 JS 時保留完整清單。
+   做成 window.initPrayerPanel，assets/js/serve-prayers.js 換上後台文章後會再呼叫一次。 */
+window.initPrayerPanel = function (panel) {
+  if (!panel) return;
+  if (panel.__prayer) { panel.__prayer.refresh(); return; }
   const prev = panel.querySelector('[data-prayer-prev]');
   const next = panel.querySelector('[data-prayer-next]');
   const count = panel.querySelector('[data-prayer-count]');
   const topic = panel.querySelector('[data-prayer-topic]');
+  const controls = panel.querySelector('.watch-prayer-controls');
+  let items = [];
   let active = 0;
 
   function show(index) {
+    if (!items.length) return;
     active = (index + items.length) % items.length;
     items.forEach((item, position) => item.classList.toggle('is-current', position === active));
     const current = String(active + 1).padStart(2, "0");
@@ -1095,12 +1108,19 @@
     count.textContent = `${current} / ${total}`;
   }
 
+  function refresh() {
+    items = [...panel.querySelectorAll('li')];
+    panel.classList.add('is-enhanced');
+    controls.hidden = items.length < 2;
+    show(0);
+  }
+
   prev.addEventListener('click', () => show(active - 1));
   next.addEventListener('click', () => show(active + 1));
-  show(0);
-  panel.classList.add('is-enhanced');
-  panel.querySelector('.watch-prayer-controls').hidden = false;
-})();
+  panel.__prayer = { refresh };
+  refresh();
+};
+document.querySelectorAll('.watch-card__pray').forEach(window.initPrayerPanel);
 
 /* 捲入畫面後繪製一次曲線。 */
 (function () {
