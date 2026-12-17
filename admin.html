@@ -40,6 +40,8 @@
           <a class="admin-subnav" href="#resources/options">資源欄位管理</a>
           <a href="#housing">房源管理</a>
           <a class="admin-subnav" href="#housing/options">房源欄位管理</a>
+          <a href="#slides">事工報告</a>
+          <a href="#prayers">代禱事項</a>
         </nav>
         <div class="admin-sidebar-account">
           <span id="currentUser" class="admin-account"></span>
@@ -66,6 +68,102 @@
       </header>
 
       <p class="admin-notice" id="adminNotice" role="status" hidden></p>
+
+      <!-- 事工報告：PDF 在瀏覽器轉成每頁一張圖，存進 Firestore reportPages；siteContent/homeSlides 記錄版本與頁數，首頁 #slides 讀取 -->
+      <section class="admin-slides" id="slidesAdmin" aria-labelledby="adminTitle" hidden>
+        <div class="admin-slides-current">
+          <h2>目前報告</h2>
+          <p id="slidesCurrent">尚未上傳報告。</p>
+          <a id="slidesCurrentLink" href="index.html#slides" target="_blank" rel="noopener" hidden>在首頁查看</a>
+          <form class="admin-slides-rename" id="slidesRenameForm" hidden>
+            <label class="admin-listing-field">報告名稱（顯示在首頁）
+              <input id="slidesTitle" maxlength="80" required>
+            </label>
+            <button class="btn" id="btnSlidesRename" type="submit">儲存名稱</button>
+          </form>
+        </div>
+        <form class="admin-slides-form" id="slidesForm">
+          <h2>上傳新的報告</h2>
+          <label class="admin-listing-field">選擇 PDF 檔（最多 60 頁）
+            <input id="slidesFile" type="file" accept="application/pdf,.pdf" required>
+          </label>
+          <label class="admin-listing-field">報告名稱（可留空，預設為檔名）
+            <input id="slidesNewTitle" maxlength="80" placeholder="例如：2025 年度事工報告">
+          </label>
+          <p class="admin-schema-meta">上傳時會把每一頁轉成圖片，頁數多時需要一點時間，請不要關閉頁面。上傳後會直接取代首頁目前的事工報告。</p>
+          <div class="admin-slides-actions">
+            <button class="btn btn-primary" id="btnSlidesUpload" type="submit">上傳並發布</button>
+          </div>
+          <p class="admin-slides-status" id="slidesStatus" role="status"></p>
+        </form>
+      </section>
+
+      <!-- 代禱事項：Firestore prayerArticles（照片壓縮後直接存在文章裡），前台 serve.html #watch 讀取。邏輯在 assets/js/admin-prayers.js -->
+      <section class="admin-prayers" id="prayersAdmin" aria-labelledby="adminTitle" hidden>
+        <div id="prayersListView">
+          <div class="admin-schema-actions">
+            <button class="btn btn-primary" type="button" id="btnNewPrayer">＋ 新增代禱文章</button>
+          </div>
+          <div class="admin-prayers-empty" id="prayersEmpty" hidden>
+            <p>還沒有代禱文章，服事頁目前顯示預設內容（兆逸與嘉敏）。</p>
+            <p>可以直接把預設內容帶進編輯表單，確認後儲存，之後就能從這裡修改。</p>
+            <button class="btn" type="button" id="btnPrayerSeed">以目前頁面內容建立</button>
+          </div>
+          <ul class="admin-prayer-list" id="prayersList" aria-label="代禱文章"></ul>
+          <p class="admin-slides-status" id="prayersListStatus" role="status"></p>
+        </div>
+
+        <form class="admin-prayer-form" id="prayerForm" hidden>
+          <h2 id="prayerFormTitle">新增代禱文章</h2>
+          <div class="admin-prayer-grid">
+            <label class="admin-listing-field">地點
+              <input id="prayerRegion" maxlength="80" placeholder="位在肯亞的宣教士夫妻">
+            </label>
+            <label class="admin-listing-field">姓名
+              <input id="prayerName" maxlength="80" required placeholder="兆逸與嘉敏">
+            </label>
+          </div>
+          <label class="admin-listing-field">簡介
+            <textarea id="prayerIntro" rows="2" maxlength="300" placeholder="2026 年 8 月抵達肯亞，展開第一個任期宣教。"></textarea>
+          </label>
+
+          <fieldset class="admin-prayer-image">
+            <legend>圖片</legend>
+            <div class="admin-prayer-image__preview">
+              <img id="prayerImagePreview" alt="目前圖片預覽" hidden>
+              <span id="prayerImageEmpty">尚未設定圖片</span>
+            </div>
+            <div class="admin-prayer-image__controls">
+              <input id="prayerImageFile" type="file" accept="image/*">
+              <button class="btn" type="button" id="btnPrayerImageRemove" hidden>移除圖片</button>
+              <p class="admin-schema-meta">上傳時會自動縮小到長邊 900 px 並壓縮。建議使用橫式或正方形照片。</p>
+            </div>
+          </fieldset>
+
+          <label class="admin-listing-field">詳細說明（「他們的宣教旅程」）
+            <textarea id="prayerDetails" rows="8" maxlength="8000"></textarea>
+          </label>
+          <p class="admin-schema-meta">每一行會成為一個段落。</p>
+
+          <fieldset class="admin-prayer-items">
+            <legend>禱告項目</legend>
+            <ol class="admin-prayer-item-list" id="prayerItems"></ol>
+            <button class="btn" type="button" id="btnAddPrayerItem">＋ 新增禱告項目</button>
+          </fieldset>
+
+          <label class="admin-prayer-publish">
+            <input id="prayerPublished" type="checkbox" checked> 發布到服事頁（取消勾選則存為草稿）
+          </label>
+
+          <div class="admin-prayer-form__actions">
+            <button class="btn admin-prayer-delete" type="button" id="btnPrayerDelete" hidden>刪除這篇</button>
+            <span></span>
+            <button class="btn" type="button" id="btnPrayerCancel">取消</button>
+            <button class="btn btn-primary" type="submit" id="btnPrayerSave">儲存</button>
+          </div>
+          <p class="admin-slides-status" id="prayerStatus" role="status"></p>
+        </form>
+      </section>
 
       <section id="resourceFields" aria-labelledby="adminTitle" hidden>
         <div class="admin-schema-actions">
@@ -198,17 +296,19 @@
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
   import {
     getFirestore, collection, query, orderBy, getDocsFromServer, doc, writeBatch,
-    runTransaction, serverTimestamp
+    runTransaction, serverTimestamp, limit, getDocFromServer, setDoc, updateDoc
   }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   // 共用 Firebase 設定；資料權限由 Firestore Rules 把關。
   import { firebaseConfig } from "./assets/js/firebase-config.js";
   import { catalogChoiceSeparator, catalogDefinitions, splitCatalogChoices } from "./assets/js/catalog-schema.js";
   import { parseCatalogCsv, serializeCsv } from "./assets/js/catalog-csv.js";
+  import { createPrayerAdmin } from "./assets/js/admin-prayers.js";
 
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
+  const prayerAdmin = createPrayerAdmin({ db });
 
   initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider("6LcXU18tAAAAAG50yNTaHpCQlwnF8hZXJl1VydWr"),
@@ -276,6 +376,16 @@
       publicCollection: catalogDefinitions.resources.publicCollection,
       columns: catalogDefinitions.resources.fields,
     },
+    slides: {
+      title: "事工報告",
+      slides: true,
+      columns: [],
+    },
+    prayers: {
+      title: "代禱事項",
+      prayers: true,
+      columns: [],
+    },
     housing: {
       title: catalogDefinitions.housing.title,
       csv: "housing",
@@ -331,6 +441,17 @@
   const $importButton = document.getElementById("btnImport");
   const $importFile = document.getElementById("csvImportFile");
   const $resourceFields = document.getElementById("resourceFields");
+  const $slidesAdmin = document.getElementById("slidesAdmin");
+  const $slidesCurrent = document.getElementById("slidesCurrent");
+  const $slidesCurrentLink = document.getElementById("slidesCurrentLink");
+  const $slidesForm = document.getElementById("slidesForm");
+  const $slidesFile = document.getElementById("slidesFile");
+  const $slidesUpload = document.getElementById("btnSlidesUpload");
+  const $slidesStatus = document.getElementById("slidesStatus");
+  const $slidesRenameForm = document.getElementById("slidesRenameForm");
+  const $slidesTitle = document.getElementById("slidesTitle");
+  const $slidesRename = document.getElementById("btnSlidesRename");
+  const $slidesNewTitle = document.getElementById("slidesNewTitle");
   const $resourceFieldList = document.getElementById("resourceFieldList");
   const $newResourceField = document.getElementById("btnNewResourceField");
   const $resourceFieldDialog = document.getElementById("resourceFieldDialog");
@@ -640,6 +761,171 @@
   }
 
   function cfg() { return SOURCES[currentSource]; }
+
+  // ============================================================
+  //  事工報告上傳
+  //  不使用 Storage（免費方案無法啟用）：瀏覽器用 PDF.js 把每一頁轉成壓縮圖片，
+  //  每頁一筆存進 Firestore reportPages/{version}_{頁碼}，
+  //  siteContent/homeSlides 記錄目前版本、頁數與比例，首頁照這份設定逐頁讀圖。
+  // ============================================================
+  const PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build";
+  const REPORT_MAX_PAGES = 60;
+  const REPORT_PAGE_EDGE = 1600;        // 每頁圖片長邊
+  const REPORT_PAGE_MAX_CHARS = 900000; // Firestore 單筆上限 1 MiB，base64 留點餘裕
+  let slidesInfo = null;
+  let pdfjsPromise = null;
+
+  const reportPageId = (version, index) => `${version}_${String(index).padStart(3, "0")}`;
+
+  function renderSlidesInfo(info) {
+    slidesInfo = info;
+    if (!info?.version) {
+      $slidesCurrent.textContent = "尚未上傳報告。首頁會顯示「報告即將上線」。";
+      $slidesCurrentLink.hidden = true;
+      $slidesRenameForm.hidden = true;
+      return;
+    }
+    const when = info.updatedAt?.toDate?.()?.toLocaleString("zh-TW") ?? "—";
+    $slidesCurrent.textContent = `檔案：${info.name || "報告.pdf"}（共 ${info.pageCount} 頁），更新於 ${when}`;
+    $slidesCurrentLink.hidden = false;
+    $slidesTitle.value = info.title || "";
+    $slidesRenameForm.hidden = false;
+  }
+
+  function slidesTitleFromFile(name) {
+    return name.replace(/\.pdf$/i, "").trim().slice(0, 80) || "事工報告";
+  }
+
+  // 先試 webp；Safari 不會編 webp（會默默回傳 png），就改用 jpeg。太大就降畫質、再不行就縮小。
+  function canvasToDataUrl(canvas) {
+    let source = canvas;
+    for (let shrink = 0; shrink < 4; shrink++) {
+      for (const quality of [0.82, 0.7, 0.58, 0.46]) {
+        let url = source.toDataURL("image/webp", quality);
+        if (!url.startsWith("data:image/webp")) url = source.toDataURL("image/jpeg", quality);
+        if (url.length < REPORT_PAGE_MAX_CHARS) return url;
+      }
+      const smaller = document.createElement("canvas");
+      smaller.width = Math.round(source.width * 0.75);
+      smaller.height = Math.round(source.height * 0.75);
+      const ctx = smaller.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, smaller.width, smaller.height);
+      ctx.drawImage(source, 0, 0, smaller.width, smaller.height);
+      source = smaller;
+    }
+    throw Object.assign(new Error("page too large"), { code: "page-too-large" });
+  }
+
+  async function renderPdfPage(pdf, number) {
+    const page = await pdf.getPage(number);
+    const base = page.getViewport({ scale: 1 });
+    const scale = REPORT_PAGE_EDGE / Math.max(base.width, base.height);
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // jpeg 沒有透明，先鋪白底
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    page.cleanup();
+    return { data: canvasToDataUrl(canvas), ratio: base.width / base.height };
+  }
+
+  async function deleteReportPages(version, count) {
+    for (let i = 0; i < count; i += 400) {
+      const batch = writeBatch(db);
+      for (let j = i; j < Math.min(count, i + 400); j++) batch.delete(doc(db, "reportPages", reportPageId(version, j)));
+      await batch.commit();
+    }
+  }
+
+  $slidesRenameForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const title = $slidesTitle.value.trim().slice(0, 80);
+    if (!title || !slidesInfo) return;
+    $slidesRename.disabled = true;
+    try {
+      await updateDoc(doc(db, "siteContent", "homeSlides"), { title, updatedAt: serverTimestamp() });
+      renderSlidesInfo({ ...slidesInfo, title, updatedAt: { toDate: () => new Date() } });
+      $slidesStatus.textContent = "名稱已更新。";
+    } catch (err) {
+      console.warn("更新報告名稱失敗", err);
+      $slidesStatus.textContent = "名稱更新失敗，請再試一次。";
+    } finally {
+      $slidesRename.disabled = false;
+    }
+  });
+
+  $slidesForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = $slidesFile.files[0];
+    if (!file) return;
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+      $slidesStatus.textContent = "請選擇 PDF 檔。";
+      return;
+    }
+
+    $slidesUpload.disabled = true;
+    $slidesFile.disabled = true;
+    $slidesNewTitle.disabled = true;
+    const previous = slidesInfo;
+    const version = Date.now().toString(36);
+    let written = 0;
+    let pdf = null;
+    try {
+      $slidesStatus.textContent = "正在讀取 PDF…";
+      pdfjsPromise ??= import(`${PDFJS_BASE}/pdf.min.mjs`).then(pdfjs => {
+        pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.mjs`;
+        return pdfjs;
+      });
+      const pdfjs = await pdfjsPromise;
+      pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      const pageCount = pdf.numPages;
+      if (pageCount > REPORT_MAX_PAGES) {
+        throw Object.assign(new Error("too many pages"), { code: "too-many-pages", pageCount });
+      }
+
+      // 一頁一頁轉、一頁一頁寫，不會一次把整份報告的圖片塞在記憶體裡
+      let ratio = 16 / 9;
+      for (let i = 0; i < pageCount; i++) {
+        $slidesStatus.textContent = `正在處理第 ${i + 1} / ${pageCount} 頁…`;
+        const page = await renderPdfPage(pdf, i + 1);
+        if (i === 0) ratio = page.ratio;
+        await setDoc(doc(db, "reportPages", reportPageId(version, i)), { version, index: i, data: page.data });
+        written = i + 1;
+      }
+
+      const title = $slidesNewTitle.value.trim().slice(0, 80) || slidesTitleFromFile(file.name);
+      const info = { version, title, name: file.name.slice(0, 200), pageCount, ratio, updatedAt: serverTimestamp() };
+      await setDoc(doc(db, "siteContent", "homeSlides"), info);
+      renderSlidesInfo({ ...info, updatedAt: { toDate: () => new Date() } });
+      $slidesForm.reset();
+      $slidesStatus.textContent = `已發布！首頁事工報告已更新（共 ${pageCount} 頁）。`;
+
+      // 舊版本的頁面不再被引用，清掉；失敗也不影響新報告
+      if (previous?.version && previous.version !== version) {
+        deleteReportPages(previous.version, previous.pageCount ?? 0)
+          .catch(err => console.warn("刪除舊報告頁面失敗", err));
+      }
+    } catch (err) {
+      console.warn("報告上傳失敗", err);
+      $slidesStatus.textContent =
+        err.code === "too-many-pages" ? `這份 PDF 有 ${err.pageCount} 頁，目前上限是 ${REPORT_MAX_PAGES} 頁，請拆成較短的版本。`
+        : err.code === "page-too-large" ? "有一頁的內容太複雜、壓縮後仍超過上限，請將 PDF 另存為較低解析度後再試。"
+        : err.code === "permission-denied" ? "沒有上傳權限，請確認 Firestore 規則已重新發布。"
+        : err.name === "PasswordException" ? "這份 PDF 有密碼保護，請先解除密碼再上傳。"
+        : "上傳失敗，請再試一次。";
+      // 寫到一半失敗：把這次已寫入的頁面清掉
+      if (written) deleteReportPages(version, written).catch(() => {});
+    } finally {
+      pdf?.destroy();
+      $slidesUpload.disabled = false;
+      $slidesFile.disabled = false;
+      $slidesNewTitle.disabled = false;
+    }
+  });
 
   function getFieldSettings(field, stored) {
     const settings = stored ?? { mode: field.type ?? "text", choices: field.choices ?? [] };
@@ -976,6 +1262,8 @@
     closeCellPopover();
     $resourceFieldDialog.close();
     $resourceFields.hidden = true;
+    $slidesAdmin.hidden = true;
+    prayerAdmin.hide();
     fieldSettings = new Map();
     catalogFieldSettings = new Map();
     columnOrder = [];
@@ -994,7 +1282,43 @@
     setDataLoading(true);
     if (!workspaceOpen) showAuthStatus("正在確認管理權限…", { loading: true });
 
+    if (cfg().slides || cfg().prayers) {
+      $headerActions.hidden = true;
+      $countLine.dataset.state = "idle";
+    }
+
     try {
+      if (cfg().prayers) {
+        // 未登入管理者讀不到草稿，整個集合的查詢會被拒絕，順便當作權限檢查
+        await prayerAdmin.load();
+        if (version !== loadVersion) return;
+        workspaceOpen = true;
+        $authView.hidden = true;
+        $panelView.hidden = false;
+        setDataLoading(false);
+        $state.hidden = true;
+        prayerAdmin.show();
+        return;
+      }
+
+      if (cfg().slides) {
+        const [, current] = await Promise.all([
+          // siteContent 是公開可讀，無法用來確認權限；還沒進後台時另外讀一筆管理者專屬資料當作權限檢查
+          workspaceOpen ? null : getDocsFromServer(query(collection(db, "contacts"), limit(1))),
+          getDocFromServer(doc(db, "siteContent", "homeSlides")),
+        ]);
+        if (version !== loadVersion) return;
+        workspaceOpen = true;
+        $authView.hidden = true;
+        $panelView.hidden = false;
+        setDataLoading(false);
+        $state.hidden = true;
+        renderSlidesInfo(current.exists() ? current.data() : null);
+        $slidesStatus.textContent = "";
+        $slidesAdmin.hidden = false;
+        return;
+      }
+
       const [snap, options, schema] = await Promise.all([
         optionsRoute ? null : getDocsFromServer(query(collection(db, source), orderBy("createdAt", "desc"))),
         cfg().catalog ? getDocsFromServer(collection(db, "catalogOptions", source, "fields")) : null,
