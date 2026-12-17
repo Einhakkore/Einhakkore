@@ -47,6 +47,86 @@ async function load(template) {
     fill(card, article);
     last = card;
   });
+  if (articles.length > 1) buildCarousel(template, articles);
+}
+
+/* 多篇文章時改成左右切換：卡片排成可橫向滑動的軌道（scroll-snap），
+   上方放「上一位／下一位」與頁碼，手機可直接左右滑。 */
+function buildCarousel(first, articles) {
+  const cards = [first];
+  for (let i = 1; i < articles.length; i++) cards.push(cards[i - 1].nextElementSibling);
+
+  const carousel = document.createElement("div");
+  carousel.className = "watch-carousel reveal in";
+  carousel.setAttribute("role", "region");
+  carousel.setAttribute("aria-roledescription", "carousel");
+  carousel.setAttribute("aria-label", "代禱對象");
+
+  const arrow = '<svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg>';
+  const nav = document.createElement("div");
+  nav.className = "watch-carousel__nav";
+  nav.innerHTML = `
+    <button type="button" class="watch-carousel__btn" data-dir="-1" aria-label="上一位代禱對象">${arrow}</button>
+    <div class="watch-carousel__dots" role="group" aria-label="選擇代禱對象"></div>
+    <span class="watch-carousel__count" aria-live="polite" aria-atomic="true"></span>
+    <button type="button" class="watch-carousel__btn" data-dir="1" aria-label="下一位代禱對象">${arrow}</button>`;
+
+  const track = document.createElement("div");
+  track.className = "watch-carousel__track";
+  first.before(carousel);
+  carousel.append(nav, track);
+  cards.forEach((card, i) => {
+    card.classList.remove("reveal");
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-roledescription", "slide");
+    track.append(card);
+  });
+
+  const dots = nav.querySelector(".watch-carousel__dots");
+  const dotButtons = articles.map((a, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "watch-carousel__dot";
+    b.setAttribute("aria-label", a.name || `第 ${i + 1} 位`);
+    b.addEventListener("click", () => go(i));
+    dots.append(b);
+    return b;
+  });
+  const count = nav.querySelector(".watch-carousel__count");
+  const pad = n => String(n).padStart(2, "0");
+  let active = -1;
+
+  function current() {
+    return Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+  }
+  function go(i) {
+    const n = (i + cards.length) % cards.length;
+    track.scrollTo({ left: cards[n].offsetLeft - track.offsetLeft, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function update() {
+    const i = Math.min(Math.max(current(), 0), cards.length - 1);
+    if (i === active) return;
+    active = i;
+    count.textContent = `${pad(i + 1)} / ${pad(cards.length)}`;
+    dotButtons.forEach((b, j) => b.setAttribute("aria-current", j === i ? "true" : "false"));
+    cards.forEach((c, j) => { c.inert = j !== i; });
+  }
+
+  nav.querySelectorAll("[data-dir]").forEach(b =>
+    b.addEventListener("click", () => go(active + Number(b.dataset.dir))));
+  let queued = false;
+  track.addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+  carousel.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+  });
+  update();
+  window.ScrollTrigger?.refresh();
 }
 
 function fill(card, a) {
