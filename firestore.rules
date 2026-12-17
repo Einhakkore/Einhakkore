@@ -268,7 +268,8 @@ service cloud.firestore {
     }
 
     match /resourceFields/{field} {
-      allow read: if isAdmin();
+      // columnOrder 只是欄位 key 的排序，公開讓前台依後台順序顯示
+      allow read: if isAdmin() || field == 'columnOrder';
       allow create, update: if isAdmin() &&
         ((field == 'columnOrder' && isValidColumnOrder()) ||
           ((isCustomCatalogField(field) || field in [
@@ -278,7 +279,8 @@ service cloud.firestore {
     }
 
     match /housingFields/{field} {
-      allow read: if isAdmin();
+      // columnOrder 只是欄位 key 的排序，公開讓前台依後台順序顯示
+      allow read: if isAdmin() || field == 'columnOrder';
       allow create, update: if isAdmin() &&
         ((field == 'columnOrder' && isValidColumnOrder()) ||
           ((isCustomCatalogField(field) || field in [

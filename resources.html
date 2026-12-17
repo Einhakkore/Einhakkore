@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>資源媒合 · 隱哈歌利 En-hakkore</title>
-  <meta name="description" content="瀏覽隱哈歌利整理的合作資源與服務資訊。">
+  <meta name="description" content="瀏覽隱哈歌利整理的專業資源與宣教住宿資訊。">
   <meta name="theme-color" content="#1a2e40">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preload" href="assets/fonts/ShiweiSiJiChun-Medium.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +22,7 @@
     gtag('config', 'G-Q91DCHM5YC');
   </script>
 </head>
-<body data-page="resources" data-catalog="resources">
+<body data-page="resources">
 <div data-include="icons"></div>
 <div data-include="header"></div>
 <main>
@@ -33,10 +33,60 @@
         <h1>資源媒合</h1>
         <p>連結不同領域的夥伴與專業，讓支持宣教士的資源更容易被看見。</p>
       </header>
-      <p class="public-catalog__status" id="catalogStatus" role="status">載入中…</p>
-      <div class="public-catalog__grid" id="catalogListings"></div>
+
+      <!-- 如何申請資源：三個步驟（文案待補） -->
+      <section class="apply-steps" aria-labelledby="applyStepsTitle">
+        <h2 class="apply-steps__title" id="applyStepsTitle">如何申請資源</h2>
+        <ol class="apply-steps__list">
+          <li class="apply-step">
+            <span class="apply-step__num" aria-hidden="true">01</span>
+            <h3 class="apply-step__title">步驟一標題</h3>
+            <p class="apply-step__body">步驟一說明文字。</p>
+          </li>
+          <li class="apply-step">
+            <span class="apply-step__num" aria-hidden="true">02</span>
+            <h3 class="apply-step__title">步驟二標題</h3>
+            <p class="apply-step__body">步驟二說明文字。</p>
+          </li>
+          <li class="apply-step">
+            <span class="apply-step__num" aria-hidden="true">03</span>
+            <h3 class="apply-step__title">步驟三標題</h3>
+            <p class="apply-step__body">步驟三說明文字。</p>
+          </li>
+        </ol>
+      </section>
+
+      <div class="catalog-tabs" role="tablist" aria-label="資源類別">
+        <button type="button" class="catalog-tab" role="tab" id="tab-resources"
+                aria-controls="panel-resources" aria-selected="true" data-catalog-tab="resources">專業資源</button>
+        <button type="button" class="catalog-tab" role="tab" id="tab-housing"
+                aria-controls="panel-housing" aria-selected="false" tabindex="-1" data-catalog-tab="housing">住宿</button>
+      </div>
+
+      <div class="catalog-panel" role="tabpanel" id="panel-resources" aria-labelledby="tab-resources"
+           data-catalog-panel="resources" tabindex="0">
+        <p class="public-catalog__status" role="status">載入中…</p>
+        <div class="public-catalog__grid"></div>
+      </div>
+      <div class="catalog-panel" role="tabpanel" id="panel-housing" aria-labelledby="tab-housing"
+           data-catalog-panel="housing" tabindex="0" hidden>
+        <p class="public-catalog__status" role="status">載入中…</p>
+        <div class="public-catalog__grid"></div>
+      </div>
     </div>
   </section>
+
+  <dialog class="catalog-detail" id="catalogDetail" aria-labelledby="catalogDetailTitle">
+    <div class="catalog-detail__inner">
+      <div class="catalog-detail__head">
+        <h2 class="catalog-detail__title" id="catalogDetailTitle"></h2>
+        <button type="button" class="catalog-detail__close" data-dialog-close aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg>
+        </button>
+      </div>
+      <div class="catalog-detail__body"></div>
+    </div>
+  </dialog>
 </main>
 <div data-include="footer"></div>
 <script src="assets/js/site.js"></script>

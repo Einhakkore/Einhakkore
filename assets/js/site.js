@@ -242,7 +242,7 @@
         .find(link => link.pathname === currentPath && !link.hash);
       currentFooterLink?.setAttribute("aria-current", "page");
     }
-    participationBtn?.classList.toggle("is-current", ["serve", "resources", "housing"].includes(currentPage));
+    participationBtn?.classList.toggle("is-current", ["serve", "resources"].includes(currentPage));
 
     // ---------- Contact guide cards ↔ Category select ----------
     initContactGuides();
