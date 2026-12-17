@@ -23,8 +23,7 @@
 ├── about.html              # 起源與異象
 ├── serve.html              # 參與我們
 ├── give.html               # 奉獻支持
-├── resources.html          # 公開資源媒合目錄（Firestore 即時資料）
-├── housing.html            # 公開宣教住宿目錄（Firestore 即時資料）
+├── resources.html          # 公開資源媒合：申請步驟＋「專業資源／住宿」tab（Firestore 即時資料）
 ├── contact.html            # 聯絡我們
 ├── terms.html              # 服務條款 / 隱私權政策
 ├── admin.html              # 表單後台（robots noindex）

@@ -138,10 +138,10 @@ initializeAppCheck(app, {
 
 1. 在 Firebase Console → Firestore Database → 規則，發布專案根目錄
    `firestore.rules` 的最新內容。
-2. 將網站程式（包含新增的 `resources.html`、`housing.html`）部署一次。
+2. 將網站程式（包含 `resources.html`）部署一次。
 3. 以白名單管理者登入 `admin.html`，新增資料，勾選前台可見欄位，再選取
    「發布到前台」並儲存。
-4. 確認 `resources.html` 或 `housing.html` 顯示所選欄位；取消發布後確認前台資料消失。
+4. 確認 `resources.html` 的「專業資源」或「住宿」tab 顯示所選欄位；取消發布後確認前台資料消失。
 
 部署程式碼與發布 Firestore 規則是首次上線必要步驟；之後新增、修改或發布資料
 都直接更新 Firestore，**不需要再次部署網站**。
