@@ -241,20 +241,15 @@
 
       <div class="admin-cell-popover" id="cellDialog" popover="auto" role="dialog" aria-labelledby="cellEditorLabel"></div>
 
-      <div class="admin-table-controls" id="tableControls" hidden>
-        <label class="admin-listing-field">
-          <span class="admin-listing-field__label">篩選欄位</span>
-          <select id="tableFilterField"></select>
+      <div class="admin-filter-bar" id="tableControls" role="group" aria-label="篩選資料" hidden>
+        <div class="admin-filter-chips" id="filterChips"></div>
+        <label class="admin-filter-search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+          <input id="tableSearch" type="search" placeholder="搜尋" aria-label="搜尋所有欄位">
         </label>
-        <label class="admin-listing-field" id="tableFilterText">
-          <span class="admin-listing-field__label">搜尋文字</span>
-          <input id="tableSearch" type="search">
-        </label>
-        <label class="admin-listing-field" id="tableFilterChoice" hidden>
-          <span class="admin-listing-field__label">篩選值</span>
-          <select id="tableFilterValue"></select>
-        </label>
+        <button class="admin-filter-clear" id="btnClearFilters" type="button" hidden>清除篩選</button>
       </div>
+      <div class="admin-filter-popover" id="filterPopover" popover="auto" role="dialog" aria-labelledby="filterPopoverTitle"></div>
 
       <p class="admin-loading-status" id="dataLoadingStatus" role="status"></p>
       <div class="admin-loading" id="dataSkeleton" aria-hidden="true" hidden>
@@ -473,11 +468,13 @@
   const $tableControls = document.getElementById("tableControls");
   let sortKey = "";
   let sortDirection = "asc";
-  const $filterField = document.getElementById("tableFilterField");
-  const $filterText = document.getElementById("tableFilterText");
-  const $filterChoice = document.getElementById("tableFilterChoice");
-  const $filterValue = document.getElementById("tableFilterValue");
+  const $filterChips = document.getElementById("filterChips");
+  const $filterPopover = document.getElementById("filterPopover");
+  const $clearFilters = document.getElementById("btnClearFilters");
   const $search = document.getElementById("tableSearch");
+  // 篩選條件：欄位 key → 已勾選的值（同一欄位取聯集，不同欄位取交集）
+  const filters = new Map();
+  let filterPopoverTrigger = null;
   const tableCollator = new Intl.Collator("zh-TW", { numeric: true, sensitivity: "base" });
 
   function readRoute() {
@@ -568,8 +565,7 @@
     if (source !== currentSource) {
       sortKey = "";
       sortDirection = "asc";
-      $filterField.value = "";
-      $filterValue.value = "";
+      filters.clear();
       $search.value = "";
     }
     currentSource = source;
@@ -580,13 +576,41 @@
   });
 
   $newListing.addEventListener("click", () => openListingForm());
-  $filterField.addEventListener("change", () => {
+  // popover 的點外關閉會在 click 之前觸發，所以先在 pointerdown 記下「點的是不是已開啟的 chip」
+  let chipWasOpen = null;
+  $filterChips.addEventListener("pointerdown", event => {
+    const chip = event.target.closest("button[data-filter-key]");
+    chipWasOpen = chip && filterPopoverTrigger === chip && $filterPopover.matches(":popover-open") ? chip : null;
+  }, { capture: true });
+  $filterChips.addEventListener("click", event => {
+    const chip = event.target.closest("button[data-filter-key]");
+    if (!chip) return;
+    const wasOpen = chipWasOpen === chip ||
+      (filterPopoverTrigger === chip && $filterPopover.matches(":popover-open"));
+    chipWasOpen = null;
+    if (wasOpen) {
+      if ($filterPopover.matches(":popover-open")) $filterPopover.hidePopover();
+      return;
+    }
+    openFilterPopover(chip);
+  });
+  $clearFilters.addEventListener("click", () => {
+    filters.clear();
     $search.value = "";
     syncFilter();
-    $filterValue.value = "";
     render();
+    $search.focus();
   });
-  $filterValue.addEventListener("change", render);
+  $filterPopover.addEventListener("toggle", () => {
+    if ($filterPopover.matches(":popover-open")) return;
+    const trigger = filterPopoverTrigger;
+    filterPopoverTrigger = null;
+    trigger?.setAttribute("aria-expanded", "false");
+    if (trigger?.isConnected && (!document.activeElement || document.activeElement === document.body ||
+        $filterPopover.contains(document.activeElement))) trigger.focus();
+  });
+  window.addEventListener("resize", positionFilterPopover);
+  window.addEventListener("scroll", positionFilterPopover, { capture: true, passive: true });
   $head.addEventListener("click", event => {
     const button = event.target.closest("button[data-sort]");
     if (!button) return;
@@ -603,7 +627,7 @@
     updateSortIndicators();
     render();
   });
-  $search.addEventListener("input", render);
+  $search.addEventListener("input", () => { updateClearFilters(); render(); });
   $newResourceField.addEventListener("click", () => openResourceFieldEditor());
   document.getElementById("btnCancelResourceField").addEventListener("click", () => $resourceFieldDialog.close());
   $resourceFieldDialog.addEventListener("cancel", event => {
@@ -616,8 +640,6 @@
     if (!button) return;
     const field = configuredColumns(true).find(item => item.key === button.dataset.key);
     if (button.dataset.fieldAction === "edit") openResourceFieldEditor(field);
-    if (button.dataset.fieldAction === "up") moveCatalogField(field, -1);
-    if (button.dataset.fieldAction === "down") moveCatalogField(field, 1);
     if (button.dataset.fieldAction === "remove") changeResourceFieldVisibility(field, true);
     if (button.dataset.fieldAction === "restore") changeResourceFieldVisibility(field, false);
   });
@@ -972,7 +994,7 @@
   function renderResourceFields() {
     const titleField = catalogDefinitions[currentSource].titleField;
     const active = configuredColumns();
-    $resourceFieldList.innerHTML = [...active, ...configuredColumns(true).filter(field => field.removed)].map((field, index) => {
+    $resourceFieldList.innerHTML = [...active, ...configuredColumns(true).filter(field => field.removed)].map(field => {
       const { type, multiple } = applyFieldOptions(field);
       const typeLabel = type === "choice" ? (multiple ? "多選" : "單選") : type === "textarea" ? "長文字" : "文字";
       return `<li${field.removed ? "" : ` data-drop-field="${esc(field.key)}"`}>
@@ -984,9 +1006,7 @@
         <div class="admin-cell-actions">
           ${field.removed
             ? `<button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="restore">恢復</button>`
-            : `<button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="up" aria-label="將${esc(field.label)}往前移"${index === 0 ? " disabled" : ""}>↑</button>
-              <button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="down" aria-label="將${esc(field.label)}往後移"${index === active.length - 1 ? " disabled" : ""}>↓</button>
-              <button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
+            : `<button class="btn btn-secondary" type="button" data-key="${esc(field.key)}" data-field-action="edit">編輯</button>
               ${field.key !== titleField ? `<button class="btn btn-secondary admin-delete-btn" type="button" data-key="${esc(field.key)}" data-field-action="remove">移除</button>` : ""}`}
         </div>
       </li>`;
@@ -1391,49 +1411,154 @@
   }
 
   function initTableControls() {
-    const options = tableColumns().map(field =>
-      `<option value="${field.key}">${esc(field.label)}</option>`
-    ).join("");
-    const filter = $filterField.value;
-    $filterField.innerHTML = '<option value="">所有欄位</option>' + options;
-    $filterField.value = filter;
     syncFilter();
   }
 
-  function syncFilter() {
-    const field = tableColumns().find(column => column.key === $filterField.value);
-    const choice = field?.type === "choice";
-    $filterChoice.hidden = !choice;
-    $filterText.hidden = choice;
-    if (!choice) return;
+  function filterFields() {
+    return tableColumns().filter(field => field.type === "choice");
+  }
 
-    const selected = $filterValue.value;
-    const values = new Set(rows.flatMap(row => {
-      const value = tableText(row, field);
-      return field.multiple && value ? splitCatalogChoices(value) : [value];
-    }));
-    $filterValue.innerHTML = '<option value="">全部</option>' +
-      [...values].sort(tableCollator.compare).map(value =>
-        `<option value="${esc(JSON.stringify(value))}">${esc(value || "空白")}</option>`
-      ).join("");
-    $filterValue.value = [...$filterValue.options].some(option => option.value === selected) ? selected : "";
+  function rowFilterValues(row, field) {
+    const value = tableText(row, field);
+    return field.multiple && value ? splitCatalogChoices(value) : [value];
+  }
+
+  // 欄位目前有的選項與筆數；空白排最後
+  function filterOptions(field) {
+    const counts = new Map();
+    for (const row of rows) {
+      for (const value of new Set(rowFilterValues(row, field))) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    for (const value of filters.get(field.key) ?? []) if (!counts.has(value)) counts.set(value, 0);
+    return [...counts].sort(([a], [b]) => (a === "") - (b === "") || tableCollator.compare(a, b))
+      .map(([value, count]) => ({ value, count }));
+  }
+
+  function filterChipLabel(field) {
+    const selected = [...(filters.get(field.key) ?? [])];
+    if (!selected.length) return field.label;
+    return selected.length === 1 ? selected[0] || "空白" : `${field.label} (${selected.length})`;
+  }
+
+  function updateFilterChip(chip, field) {
+    const selected = [...(filters.get(field.key) ?? [])];
+    chip.classList.toggle("is-active", selected.length > 0);
+    chip.querySelector(".admin-filter-chip__label").textContent = filterChipLabel(field);
+    chip.title = selected.length ? `${field.label}：${selected.map(value => value || "空白").join("、")}` : "";
+    chip.setAttribute("aria-label", selected.length
+      ? `${field.label}，已篩選 ${selected.length} 項：${selected.map(value => value || "空白").join("、")}`
+      : `${field.label}，未篩選`);
+  }
+
+  function updateClearFilters() {
+    $clearFilters.hidden = ![...filters.values()].some(set => set.size) && !$search.value.trim();
+  }
+
+  // 重建篩選 chip（資料或欄位變動時呼叫）
+  function syncFilter() {
+    if ($filterPopover.matches(":popover-open")) $filterPopover.hidePopover();
+    const fields = filterFields();
+    for (const key of filters.keys()) if (!fields.some(field => field.key === key)) filters.delete(key);
+    const chevron = '<svg class="admin-filter-chip__caret" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+    $filterChips.innerHTML = fields.map(field =>
+      `<button class="admin-filter-chip" type="button" data-filter-key="${esc(field.key)}" aria-haspopup="dialog" aria-expanded="false">
+        <span class="admin-filter-chip__label"></span>${chevron}</button>`
+    ).join("");
+    fields.forEach(field =>
+      updateFilterChip($filterChips.querySelector(`[data-filter-key="${CSS.escape(field.key)}"]`), field));
+    updateClearFilters();
+  }
+
+  function openFilterPopover(chip) {
+    const field = filterFields().find(item => item.key === chip.dataset.filterKey);
+    if (!field) return;
+    const options = filterOptions(field);
+    const selected = filters.get(field.key) ?? new Set();
+    const searchable = options.length > 8;
+    $filterPopover.innerHTML = `
+      <div class="admin-filter-popover__head">
+        <h2 id="filterPopoverTitle">${esc(field.label)}</h2>
+        <button class="admin-filter-popover__close" type="button" data-filter-close aria-label="關閉">×</button>
+      </div>
+      ${searchable ? `<input class="admin-filter-popover__search" type="search" placeholder="搜尋選項" aria-label="搜尋${esc(field.label)}選項" data-filter-search>` : ""}
+      <fieldset class="admin-filter-popover__list">
+        <legend class="admin-visually-hidden">${esc(field.label)}，可複選</legend>
+        ${options.map((option, index) => `<label data-filter-text="${esc(option.value.toLocaleLowerCase("zh-TW"))}">
+          <input type="checkbox" value="${index}"${selected.has(option.value) ? " checked" : ""}>
+          <span>${option.value ? esc(option.value) : '<span class="admin-cell-empty">空白</span>'}</span>
+          <span class="admin-filter-popover__count">${option.count}</span></label>`).join("")}
+        <p class="admin-filter-popover__empty" hidden>沒有符合的選項</p>
+      </fieldset>
+      <div class="admin-filter-popover__foot">
+        <button class="btn btn-secondary" type="button" data-filter-reset>清除</button>
+        <button class="btn btn-primary" type="button" data-filter-close>完成</button>
+      </div>`;
+
+    const boxes = [...$filterPopover.querySelectorAll('input[type="checkbox"]')];
+    const apply = () => {
+      const next = new Set(boxes.filter(box => box.checked).map(box => options[Number(box.value)].value));
+      if (next.size) filters.set(field.key, next); else filters.delete(field.key);
+      updateFilterChip(chip, field);
+      updateClearFilters();
+      render();
+      positionFilterPopover();
+    };
+    boxes.forEach(box => box.addEventListener("change", apply));
+    $filterPopover.querySelector("[data-filter-reset]").addEventListener("click", () => {
+      boxes.forEach(box => { box.checked = false; });
+      apply();
+    });
+    $filterPopover.querySelectorAll("[data-filter-close]").forEach(button =>
+      button.addEventListener("click", () => $filterPopover.hidePopover()));
+    const search = $filterPopover.querySelector("[data-filter-search]");
+    search?.addEventListener("input", () => {
+      const query = search.value.trim().toLocaleLowerCase("zh-TW");
+      let shown = 0;
+      $filterPopover.querySelectorAll("label[data-filter-text]").forEach(label => {
+        label.hidden = Boolean(query) && !label.dataset.filterText.includes(query);
+        if (!label.hidden) shown++;
+      });
+      $filterPopover.querySelector(".admin-filter-popover__empty").hidden = shown > 0;
+    });
+
+    filterPopoverTrigger?.setAttribute("aria-expanded", "false");
+    filterPopoverTrigger = chip;
+    chip.setAttribute("aria-expanded", "true");
+    if (!$filterPopover.matches(":popover-open")) $filterPopover.showPopover();
+    positionFilterPopover();
+    (search ?? boxes.find(box => box.checked) ?? boxes[0])?.focus({ preventScroll: true });
+  }
+
+  // 桌面：貼著 chip 浮出，超出畫面就往上翻並限制高度；手機：改成底部抽屜
+  function positionFilterPopover() {
+    if (!filterPopoverTrigger || !$filterPopover.matches(":popover-open")) return;
+    const sheet = matchMedia("(max-width: 640px)").matches;
+    $filterPopover.classList.toggle("is-sheet", sheet);
+    if (sheet) {
+      for (const prop of ["left", "top", "width", "maxHeight"]) $filterPopover.style[prop] = "";
+      $filterPopover.classList.remove("is-above");
+      return;
+    }
+    const anchor = filterPopoverTrigger.getBoundingClientRect();
+    const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
+    const placement = cellPopoverPlacement(anchor, viewport, Math.min($filterPopover.scrollHeight + 2, 420));
+    const width = Math.min(300, viewport.width - 20);
+    $filterPopover.style.left = `${Math.max(10, Math.min(anchor.left, viewport.width - width - 10))}px`;
+    $filterPopover.style.width = `${width}px`;
+    $filterPopover.style.top = `${placement.top}px`;
+    $filterPopover.style.maxHeight = `${Math.min(placement.maxHeight, 420)}px`;
+    $filterPopover.classList.toggle("is-above", !placement.placeBelow);
   }
 
   function visibleRows() {
     const columns = tableColumns();
-    const field = columns.find(column => column.key === $filterField.value);
     const search = $search.value.trim().toLocaleLowerCase("zh-TW");
-    const selected = $filterValue.value ? JSON.parse($filterValue.value) : null;
-    const result = rows.filter(row => {
-      if (field?.type === "choice") {
-        if (selected === null) return true;
-        const value = tableText(row, field);
-        const options = field.multiple && value ? splitCatalogChoices(value) : [value];
-        return options.includes(selected);
-      }
-      return !search || (field ? [field] : columns).some(column =>
-        tableText(row, column).toLocaleLowerCase("zh-TW").includes(search));
-    });
+    const active = filterFields()
+      .map(field => [field, filters.get(field.key)])
+      .filter(([, selected]) => selected?.size);
+    const result = rows.filter(row =>
+      active.every(([field, selected]) => rowFilterValues(row, field).some(value => selected.has(value))) &&
+      (!search || columns.some(column => tableText(row, column).toLocaleLowerCase("zh-TW").includes(search))));
     const sort = columns.find(column => column.key === sortKey);
     if (!sort) return result;
     const direction = sortDirection === "desc" ? -1 : 1;
