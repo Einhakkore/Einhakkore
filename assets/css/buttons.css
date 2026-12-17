@@ -45,12 +45,12 @@
 
 :where(:root:not([data-touch-input])) :is(.ripple, .btn, .nav-link):not(:disabled, [aria-disabled="true"], [aria-busy="true"]):focus-visible,
 :where(:root:not([data-touch-input])) .link-arrow:focus-visible > .link-arrow__icon,
-.participation-menu[open] > .nav-link {
+.participation-menu.is-open > .nav-link {
   --ripple-on: 1;
 }
 
-.participation-menu[open] > .nav-link::before,
-.participation-menu[open] > .nav-link::after {
+.participation-menu.is-open > .nav-link::before,
+.participation-menu.is-open > .nav-link::after {
   animation: ripple-expand var(--ripple-duration) var(--ripple-easing);
 }
 @keyframes ripple-expand {
@@ -58,8 +58,8 @@
 }
 
 /* A closed disclosure clears the touch state immediately. */
-:root[data-touch-input] .participation-menu:not([open]) > .nav-link::before,
-:root[data-touch-input] .participation-menu:not([open]) > .nav-link::after {
+:root[data-touch-input] .participation-menu:not(.is-open) > .nav-link::before,
+:root[data-touch-input] .participation-menu:not(.is-open) > .nav-link::after {
   transition: none;
 }
 
@@ -142,8 +142,8 @@
   :is(.ripple, .btn, .nav-link, .link-arrow__icon)::after {
     transition: none;
   }
-  .participation-menu[open] > .nav-link::before,
-  .participation-menu[open] > .nav-link::after {
+  .participation-menu.is-open > .nav-link::before,
+  .participation-menu.is-open > .nav-link::after {
     animation: none;
   }
 }

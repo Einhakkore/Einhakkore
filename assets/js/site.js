@@ -184,15 +184,18 @@
     const menuBtn = document.getElementById("menuToggle");
     const nav = document.getElementById("nav");
     const participationMenu = document.getElementById("participationMenu");
-    const participationBtn = participationMenu?.querySelector("summary");
+    const participationBtn = participationMenu?.querySelector(".participation-toggle");
     if (menuBtn && nav && participationMenu && participationBtn) {
-      function closeParticipation() {
-        participationMenu.open = false;
-        participationBtn.setAttribute("aria-expanded", "false");
+      // 「參與我們」文字是一般連結；只有旁邊的箭頭按鈕會開關 mega menu
+      function setParticipationOpen(open) {
+        participationMenu.classList.toggle("is-open", open);
+        participationBtn.setAttribute("aria-expanded", String(open));
+        participationBtn.setAttribute("aria-label", open ? "收合參與我們選單" : "展開參與我們選單");
       }
+      function closeParticipation() { setParticipationOpen(false); }
 
-      participationMenu.addEventListener("toggle", () => {
-        participationBtn.setAttribute("aria-expanded", String(participationMenu.open));
+      participationBtn.addEventListener("click", () => {
+        setParticipationOpen(!participationMenu.classList.contains("is-open"));
       });
 
       participationMenu.addEventListener("focusout", (e) => {
@@ -219,7 +222,7 @@
       });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (participationMenu.open) {
+        if (participationMenu.classList.contains("is-open")) {
           e.preventDefault();
           closeParticipation();
           participationBtn.focus({ preventScroll: true });
@@ -242,7 +245,9 @@
         .find(link => link.pathname === currentPath && !link.hash);
       currentFooterLink?.setAttribute("aria-current", "page");
     }
-    participationBtn?.classList.toggle("is-current", ["serve", "resources"].includes(currentPage));
+    document.querySelector(".participation-trigger")
+      ?.classList.toggle("is-current", ["serve", "resources"].includes(currentPage));
+    if (currentPage === "serve") document.querySelector(".participation-link")?.setAttribute("aria-current", "page");
 
     // ---------- Contact guide cards ↔ Category select ----------
     initContactGuides();
