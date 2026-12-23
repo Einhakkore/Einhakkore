@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin 後台 · 隱哈歌利 En-hakkore</title>
-  <meta name="description" content="隱哈歌利內部後台，管理奉獻、資源與房源資料。">
+  <title>Admin 後台 · TMCN(台灣關顧網絡)</title>
+  <meta name="description" content="TMCN(台灣關顧網絡)內部後台，管理奉獻、資源與房源資料。">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/admin.css">
@@ -13,7 +13,7 @@
 <main>
   <section class="admin-auth" id="authView" aria-labelledby="authTitle">
     <div class="admin-auth-card">
-      <h1 id="authTitle">隱哈歌利管理後台</h1>
+      <h1 id="authTitle">TMCN(台灣關顧網絡)管理後台</h1>
       <p id="authStatus" role="status">正在確認登入狀態…</p>
       <div class="admin-skeleton admin-auth-skeleton" id="authSkeleton" aria-hidden="true"></div>
       <p id="authAccount" class="admin-account" hidden></p>
@@ -29,7 +29,7 @@
   <div class="admin-shell" id="panelView" hidden>
     <aside class="admin-sidebar">
       <div class="admin-sidebar-heading">
-        <strong>隱哈歌利管理後台</strong>
+        <strong>TMCN(台灣關顧網絡)管理後台</strong>
         <button class="btn admin-menu-toggle" id="btnMenu" type="button"
                 aria-expanded="false" aria-controls="adminSidebarContent">管理選單</button>
       </div>
@@ -1228,7 +1228,7 @@
       ? (currentSource === "resources" ? "資源欄位管理" : "房源欄位管理")
       : cfg().title;
     $title.textContent = title;
-    document.title = `${title} · 隱哈歌利管理後台`;
+    document.title = `${title} · TMCN(台灣關顧網絡)管理後台`;
     for (const link of $nav.querySelectorAll("a")) {
       if (link.hash.slice(1) === (optionsRoute ? `${currentSource}/options` : currentSource)) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -2312,7 +2312,7 @@
     const url  = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `einhakkore-${cfg().csv}-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `tmcn-${cfg().csv}-${new Date().toISOString().slice(0,10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2337,7 +2337,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `einhakkore-${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `tmcn-${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();

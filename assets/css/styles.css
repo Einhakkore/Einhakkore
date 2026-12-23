@@ -1129,6 +1129,7 @@ br.br-desktop { display: inline; }
   fill: var(--text-on-dark);
   text-anchor: middle; dominant-baseline: central;
 }
+.core-brand.core-brand--sub { font-size: var(--fs-md); letter-spacing: 0; }
 .spoke {
   stroke: rgba(255, 186, 73, .26);
   stroke-width: .75;
