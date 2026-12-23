@@ -1,0 +1,171 @@
+/* ============================================================
+   小水人 — 一筆畫的線
+   1. .water-figure  平常 / 游標移過 / 展開，線寬依顯示尺寸自動切換
+   2. .site-loading  全站載入畫面（由 assets/js/loading.js 插入）
+   路徑是定稿，任何尺寸都用同一條 d，不要重畫或簡化。預覽：loading.html
+   ============================================================ */
+
+/* ---------- 1. 小水人 ----------
+   用法：<span class="water-figure" style="--wf-size:80px"><svg>…</svg></span>
+   淺色背景加 .water-figure--on-light；要游標反應加 .water-figure--sway；
+   展開版（viewBox 230×96）加 .water-figure--expand，用 aria-expanded 切換。 */
+.water-figure {
+  --wf-size: 96px;
+  --wf-line: #F6F1EA;
+  container-type: inline-size;   /* 讓線寬跟著實際顯示寬度走 */
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--wf-size);
+  height: var(--wf-size);
+  vertical-align: middle;
+}
+.water-figure--on-light { --wf-line: #156082; }
+
+.water-figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.water-figure path {
+  fill: none;
+  stroke: var(--wf-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 小於 40px 線要加粗，不然會糊掉 */
+@container (width < 40px) {
+  .water-figure path { stroke-width: 7; }
+}
+
+/* 游標移過：以左下角的腳為支點。
+   從 0 度起步再盪到兩端，滑進來的瞬間才不會跳一下 */
+.water-figure--sway path {
+  transform-origin: 14% 88%;
+  transition: stroke .2s ease;
+}
+@media (hover: hover) {
+  .water-figure--sway:not([aria-expanded="true"]):hover path {
+    stroke: #94C8DC;
+    animation: wf-sway 1.8s infinite;
+  }
+}
+@keyframes wf-sway {
+  0%   { transform: rotate(0deg);  animation-timing-function: ease-out; }
+  22%  { transform: rotate(5deg);  animation-timing-function: ease-in-out; }
+  72%  { transform: rotate(-4deg); animation-timing-function: ease-in; }
+  100% { transform: rotate(0deg); }
+}
+
+/* 展開：路徑一開始就是完整的長線，用虛線只露出前面的小水人（長 201.1，全長 342.1），
+   展開時再把後半段放出來，所以接點不會有縫。 */
+button.water-figure {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+button.water-figure:focus-visible { outline: 2px solid #94C8DC; outline-offset: 4px; }
+
+.water-figure--expand {
+  overflow: clip;                /* 收合時右側還沒露出的部分不佔版面、不撐出捲軸 */
+  transition: width 1.2s ease-in-out;
+}
+.water-figure--expand svg { width: calc(var(--wf-size) * 230 / 96); }
+.water-figure--expand path {
+  stroke-dasharray: 201.1 420;
+  transition: stroke .2s ease, stroke-dasharray 1.2s ease-in-out;
+}
+.water-figure--expand text {
+  fill: var(--wf-line);
+  font: 500 16px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  text-anchor: middle;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.water-figure--expand[aria-expanded="true"] { width: calc(var(--wf-size) * 230 / 96); }
+.water-figure--expand[aria-expanded="true"] path { stroke-dasharray: 342.2 420; }
+/* 線伸到一半（0.6 秒）之後文字才出現 */
+.water-figure--expand[aria-expanded="true"] text { opacity: 1; transition: opacity .5s ease .65s; }
+
+/* ---------- 2. 載入畫面 ---------- */
+.site-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: #264156;
+  color: #F6F1EA;
+  font: 500 17px/1 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  transition: opacity .6s ease, visibility .6s;
+}
+.site-loading.is-done { opacity: 0; visibility: hidden; }
+html.is-site-loading { overflow: hidden; }
+
+.site-loading p { margin: 0; }
+.site-loading svg {
+  display: block;
+  width: clamp(140px, 30vmin, 220px);
+  height: auto;
+  aspect-ratio: 1;
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-loading__track { stroke: #4F6B80; }
+/* 位移多走 3，圓頭才不會在起點或終點露出一個小點 */
+.site-loading__flow {
+  stroke: #F6F1EA;
+  stroke-dasharray: 100 210;
+  animation: sl-flow 3s ease-in-out infinite;
+}
+.site-loading__drop {
+  fill: #94C8DC;
+  opacity: 0;
+  transform-origin: 83px 60px;
+  animation: sl-drop 3s ease-in infinite;
+}
+.site-loading__ring {
+  stroke: #94C8DC;
+  stroke-width: 2;
+  opacity: 0;
+  transform-origin: 83px 91px;
+  animation: sl-ring 3s ease-out infinite;
+}
+@keyframes sl-flow {
+  0%        { stroke-dashoffset: 103; }
+  45%, 60%  { stroke-dashoffset: 0; }
+  95%, 100% { stroke-dashoffset: -103; }
+}
+@keyframes sl-drop {
+  0%, 45%    { opacity: 0; transform: translateY(0) scale(.2); }
+  50%        { opacity: 1; transform: translateY(0) scale(1); }
+  62%        { opacity: 1; transform: translateY(22px) scale(1); }
+  63%, 100%  { opacity: 0; transform: translateY(22px) scale(1); }
+}
+@keyframes sl-ring {
+  0%, 62%   { opacity: 0; transform: scale(.2); }
+  64%       { opacity: 1; }
+  84%, 100% { opacity: 0; transform: scale(1); }
+}
+
+/* ---------- 減少動態效果：直接顯示完成樣子 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .site-loading__flow,
+  .site-loading__drop,
+  .site-loading__ring,
+  .water-figure--sway:not([aria-expanded="true"]):hover path { animation: none; }
+  .water-figure,
+  .water-figure path,
+  .water-figure text,
+  .water-figure--expand[aria-expanded="true"] text { transition: none; }
+}

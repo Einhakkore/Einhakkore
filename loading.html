@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>小水人動態預覽</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/water-figure.css">
+<!-- 以下樣式只給這個預覽頁用 -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#264156;color:#F6F1EA;font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+section{padding:56px max(5vw,20px)}
+h2{margin:0 0 28px;font-size:22px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:32px 40px}
+figure{margin:0}figcaption{margin-top:12px;font-size:15px}
+.states{--size:min(160px,34vw)}
+.light{background:#F6F1EA;color:#264156}
+.replay{font:inherit;font-weight:500;color:#264156;background:#F6F1EA;border:0;border-radius:999px;padding:10px 28px;cursor:pointer}
+</style>
+</head>
+<body>
+<script src="assets/js/loading.js"></script>
+
+<section>
+  <h2>載入畫面</h2>
+  <button type="button" class="replay" onclick="location.reload()">再看一次</button>
+</section>
+
+<section>
+  <h2>三種狀態</h2>
+  <div class="row states">
+    <figure>
+      <span class="water-figure" style="--wf-size:var(--size)"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span>
+      <figcaption>平常</figcaption>
+    </figure>
+    <figure>
+      <span class="water-figure water-figure--sway" style="--wf-size:var(--size)"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span>
+      <figcaption>游標移過</figcaption>
+    </figure>
+    <figure>
+      <button type="button" class="water-figure water-figure--sway water-figure--expand" id="expand" style="--wf-size:var(--size)" aria-expanded="false" aria-label="需要幫忙嗎?">
+        <svg viewBox="0 0 230 96" aria-hidden="true">
+          <path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60C110 60 116 70 140 70C170 70 180 60 222 60"/>
+          <text x="156" y="44">需要幫忙嗎?</text>
+        </svg>
+      </button>
+      <figcaption>點一下展開或收合</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>深色背景的尺寸</h2>
+  <div class="row">
+    <figure><span class="water-figure" style="--wf-size:240px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>240px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:120px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>120px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:80px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>80px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:48px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>48px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:32px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>32px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:24px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>24px</figcaption></figure>
+    <figure><span class="water-figure" style="--wf-size:16px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>16px</figcaption></figure>
+  </div>
+</section>
+
+<section class="light">
+  <h2>淺色背景的尺寸</h2>
+  <div class="row">
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:240px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>240px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:120px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>120px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:80px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>80px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:48px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>48px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:32px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>32px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:24px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>24px</figcaption></figure>
+    <figure><span class="water-figure water-figure--on-light" style="--wf-size:16px"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M13 84C27 68 45 46 45 26C45 17 40 12 33 12C26 12 21 17 21 26C21 40 33 46 43 56C51 64 53 74 62 74C71 74 72 60 83 60"/></svg></span><figcaption>16px</figcaption></figure>
+  </div>
+</section>
+
+<script>
+document.getElementById("expand").addEventListener("click", function () {
+  this.setAttribute("aria-expanded", String(this.getAttribute("aria-expanded") !== "true"));
+});
+</script>
+</body>
+</html>
