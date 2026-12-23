@@ -544,6 +544,10 @@ body.is-scrolled .header-inner {
   height: 40px; width: auto; display: block;
   transition: opacity .45s cubic-bezier(.16, 1, .3, 1);
 }
+/* 手機：logo 跟著螢幕縮，與選單鈕之間留得出空隙（高度按比例，不壓扁） */
+@media (max-width: 560px) {
+  .header-inner .logo img { width: clamp(180px, 56vw, 260px); height: auto; }
+}
 .logo .logo-dark { opacity: 0; }
 /* JS 接手前的起手式：深色頁的第一段是深底，先用亮字 logo */
 body[data-page="home"] .logo .logo-light,
@@ -1542,7 +1546,8 @@ br.br-desktop { display: inline; }
   .footer-inner { grid-template-columns: 1fr; }
 }
 .footer-brand { display: flex; flex-direction: column; gap: 20px; }
-.footer-brand img { height: 56px; }
+/* logo 是 6.5:1 的長條：只限寬、高度按比例，欄位變窄時才不會被壓扁 */
+.footer-brand img { width: min(100%, 364px); height: auto; }
 .footer-brand p {
   font-size: var(--fs-sm); line-height: var(--lh-loose);
   color: rgba(255, 255, 255, .70);

@@ -1,0 +1,242 @@
+/* ============================================================
+   關於我們｜「原因 → 透過 → 實踐」捲動段落
+   ------------------------------------------------------------
+   電腦版：左圖固定、右文捲動。
+   手機版（≤ 640px）：上文捲動、下圖固定。
+   兩者共用同一份 DOM 與 SVG（由 about-story.js 產生），這裡只改排列。
+
+   ⚠️ .about-story 與它的上層都不能有 overflow: hidden / auto / scroll，
+      否則 position: sticky 會失效。
+   ============================================================ */
+.about-story {
+  /* 與 about.html 這一段的 data-flow-palette 相同，改色時兩邊要一起改 */
+  --story-bg1: #101D29;
+  --story-bg2: #16273A;
+  --story-glow: rgba(49, 87, 213, .22);
+  --story-gap: #132231;                 /* 圖形之間的縫，取背景漸層的中間色 */
+
+  position: relative;
+  padding: clamp(88px, 12vh, 140px) 0 0;
+}
+
+.about-story h2,
+.about-story h3 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-cjk);
+  word-break: keep-all;                 /* 只在標點處換行，不把詞切開 */
+  overflow-wrap: anywhere;
+}
+.about-story p { margin: 0; }
+
+.about-story__intro,
+.about-story__body {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 64px);
+}
+.about-story__intro h2 { font-size: var(--fs-5xl); line-height: var(--lh-title); }
+
+/* ---------- 版面：電腦版 ---------- */
+.about-story__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 72px);
+}
+.about-story__pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.about-story__figure { min-height: 0; }
+.about-story__figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--header-h) - 84px);   /* 84 = 按鈕 47 + 間距 14 + 上下留白 */
+}
+
+.about-story__nav { display: flex; flex: none; justify-content: center; gap: 4px; }
+.about-story__nav button {
+  min-height: 44px;
+  padding: 0 clamp(12px, 2vw, 26px);
+  border: 0;
+  border-bottom: 3px solid var(--surface-line);
+  background: none;
+  color: var(--surface-fg-3);
+  font-size: var(--fs-md);
+}
+.about-story__nav button[aria-current="true"] {
+  color: var(--surface-fg);
+  border-color: var(--amber-500);
+}
+.about-story__nav button:focus-visible {
+  outline: 3px solid var(--amber-500);
+  outline-offset: 3px;
+}
+
+/* ---------- 文字 ---------- */
+.about-story__step {
+  min-height: 82svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: .42;
+  transition: opacity .5s;
+}
+.about-story__step.is-on { opacity: 1; }
+.about-story__step:last-child { min-height: 100svh; }
+.about-story__step h3 { margin: 4px 0 12px; font-size: var(--fs-4xl); line-height: var(--lh-heading); }
+.about-story__step p  { color: var(--surface-fg-2); }
+.about-story__step .about-story__kind  { color: var(--surface-accent); }
+.about-story__step .about-story__reply { color: var(--surface-fg-3); }
+.about-story__step .about-story__note  { display: none; }
+.about-story__step ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.about-story__step li { padding: 10px 0; border-top: 1px solid var(--surface-line); }
+.about-story__step li b { display: block; font-weight: var(--fw-medium); }
+.about-story__step li span { display: block; color: var(--surface-fg-2); }
+
+/* ---------- 圖 ---------- */
+.about-story svg text {
+  fill: var(--navy-900);
+  text-anchor: middle;
+  font-family: var(--font-zh);
+  font-weight: var(--fw-medium);
+}
+.about-story svg :is(g, path, circle, line) {
+  transition: opacity .7s, transform .9s cubic-bezier(.3, .8, .3, 1), fill .6s;
+}
+.about-story .sh { display: none; }
+
+.about-story .res { transform: translate(var(--x), var(--y)); }
+.about-story .res circle { fill: var(--mineral-100); }
+
+.about-story .sec { opacity: 0; }
+.about-story .sec path {
+  fill: var(--mineral-300);
+  fill-opacity: .24;
+  stroke: var(--story-gap);
+  stroke-width: 4;
+}
+.about-story .rings { opacity: 0; }
+.about-story .rings circle { fill: var(--mineral-100); fill-opacity: .1; }
+.about-story .rings path { stroke: var(--mineral-300); stroke-width: 2; stroke-dasharray: 6 6; }
+.about-story .rings text,
+.about-story .sec text { fill: var(--mineral-100); }
+.about-story .rings text { fill-opacity: .55; }        /* 內圈是背景脈絡，字也跟著退後 */
+
+.about-story .plat { opacity: 0; transform: scale(.5); transform-origin: 300px 300px; }
+.about-story .plat text { fill: var(--white); }
+.about-story .arc path { fill: var(--mineral-700); stroke: var(--mineral-700); stroke-width: 1; }
+.about-story .arc text,
+.about-story .ways,
+.about-story .link { opacity: 0; }
+
+.about-story .ways line { stroke: var(--amber-500); stroke-width: 3; stroke-dasharray: 7 7; }
+.about-story .link line { stroke: var(--mineral-300); stroke-width: 4; }
+.about-story .link .one { stroke: var(--amber-500); stroke-width: 6; }
+.about-story .man :is(circle, path) { fill: var(--amber-500); }
+
+/* 1–3 原因 */
+.about-story [data-s="1"] .res { opacity: .16; }
+.about-story [data-s="3"] .ways { opacity: 1; }
+/* 4 透過 */
+.about-story [data-s="4"] .res  { transform: translate(var(--ax), var(--ay)); }
+.about-story [data-s="4"] .plat { opacity: 1; transform: scale(.58); }
+.about-story [data-s="4"] .link { opacity: 1; transition-delay: .5s; }
+/* 5–7 實踐 */
+.about-story .do .res { opacity: 0; transform: none; }
+.about-story .do :is(.sec, .rings, .plat, .arc text) { opacity: 1; }
+.about-story .do .plat { transform: none; }
+.about-story .do :is(.lab, .man) { opacity: 0; }
+.about-story .do .arc path { fill: var(--navy-600); stroke: var(--story-gap); stroke-width: 4; }
+.about-story [data-s="5"] .a0 path,
+.about-story [data-s="6"] .a1 path,
+.about-story [data-s="7"] .a2 path { fill: var(--amber-500); }
+.about-story [data-s="5"] .a0 text,
+.about-story [data-s="6"] .a1 text,
+.about-story [data-s="7"] .a2 text { fill: var(--navy-900); }
+
+/* ---------- 版面：手機版 ---------- */
+@media (max-width: 640px) {
+  .about-story { --story-pin: 52svh; padding-top: 72px; }
+
+  .about-story__intro { padding: 0 24px 28px; }
+  .about-story__intro h2 { font-size: var(--fs-4xl); }
+
+  .about-story__body { display: flex; flex-direction: column; gap: 0; padding: 0; }
+
+  /* 黏在底部的元素要排在文字之後才會生效，DOM 不動，用 order 調整 */
+  .about-story__pin {
+    order: 2;
+    top: auto;
+    bottom: 0;
+    z-index: 2;
+    flex: none;
+    height: var(--story-pin);
+    justify-content: flex-start;
+    gap: 0;
+    padding: 4px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  /* 圖區不透明，但看起來要跟後面的 fixed 色場（flow.css）連成一片：
+     畫同一組漸層，尺寸取一整個視窗，再對齊視窗底部。 */
+  .about-story__pin,
+  .about-story__pin::before {
+    background:
+      radial-gradient(72vw 62vw at 14% 78%, var(--story-glow), transparent 62%),
+      linear-gradient(175deg, var(--story-bg1), var(--story-bg2));
+    background-size: 100% 100svh;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+  }
+  /* 上緣漸層：下一段文字從圖的後面浮現 */
+  .about-story__pin::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 32px;
+    background-position: 0 calc(-1 * (100svh - var(--story-pin) - 32px));
+    -webkit-mask-image: linear-gradient(transparent, #000);
+    mask-image: linear-gradient(transparent, #000);
+    pointer-events: none;
+  }
+  .about-story__figure { flex: 1; }
+  .about-story__figure svg { height: 100%; max-height: none; }
+  .about-story__nav button { padding: 0 20px; }
+
+  .about-story__step {
+    min-height: 66svh;
+    justify-content: flex-start;
+    padding: 26px 24px 40px;
+    opacity: .25;
+    scroll-margin-top: var(--header-h);   /* about-story.js 跳轉時也讀這個值 */
+  }
+  .about-story__step:last-child { min-height: calc(100svh - var(--header-h) - var(--story-pin)); }
+  .about-story__step h3 { font-size: var(--fs-3xl); }
+  .about-story__step .about-story__note { display: block; margin-top: 12px; color: var(--surface-fg-3); }
+
+  .about-story .fu { display: none; }
+  .about-story .sh { display: block; }
+  .about-story .big { font-size: 27px; }
+  .about-story .arc text { font-size: 31px; }
+  .about-story .lab { font-size: 40px; }
+}
+/* 矮螢幕（例如 360 × 640）：縮圖區，把高度讓給文字 */
+@media (max-width: 640px) and (max-height: 700px) {
+  .about-story { --story-pin: 48svh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-story *,
+  .about-story *::before { transition: none !important; }
+}
+
+.about-story__noscript { padding: 0 clamp(20px, 5vw, 64px); text-align: center; }
+.about-story__noscript a { text-decoration: underline; text-underline-offset: .2em; }
