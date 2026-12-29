@@ -81,6 +81,7 @@
             </label>
             <button class="btn" id="btnSlidesRename" type="submit">儲存名稱</button>
           </form>
+          <button class="btn admin-slides-remove" id="btnSlidesRemove" type="button" hidden>移除報告</button>
         </div>
         <form class="admin-slides-form" id="slidesForm">
           <h2>上傳新的報告</h2>
@@ -134,7 +135,10 @@
               <span id="prayerImageEmpty">尚未設定圖片</span>
             </div>
             <div class="admin-prayer-image__controls">
-              <input id="prayerImageFile" type="file" accept="image/*">
+              <div class="admin-prayer-presets" id="prayerImagePresets" role="group" aria-label="選擇預設圖片"></div>
+              <label class="admin-listing-field">或上傳圖片
+                <input id="prayerImageFile" type="file" accept="image/*">
+              </label>
               <button class="btn" type="button" id="btnPrayerImageRemove" hidden>移除圖片</button>
               <p class="admin-schema-meta">上傳時會自動縮小到長邊 900 px 並壓縮。建議使用橫式或正方形照片。</p>
             </div>
@@ -291,7 +295,7 @@
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
   import {
     getFirestore, collection, query, orderBy, getDocsFromServer, doc, writeBatch,
-    runTransaction, serverTimestamp, limit, getDocFromServer, setDoc, updateDoc
+    runTransaction, serverTimestamp, limit, getDocFromServer, setDoc, updateDoc, deleteDoc
   }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   // 共用 Firebase 設定；資料權限由 Firestore Rules 把關。
@@ -447,6 +451,7 @@
   const $slidesTitle = document.getElementById("slidesTitle");
   const $slidesRename = document.getElementById("btnSlidesRename");
   const $slidesNewTitle = document.getElementById("slidesNewTitle");
+  const $slidesRemove = document.getElementById("btnSlidesRemove");
   const $resourceFieldList = document.getElementById("resourceFieldList");
   const $newResourceField = document.getElementById("btnNewResourceField");
   const $resourceFieldDialog = document.getElementById("resourceFieldDialog");
@@ -801,6 +806,7 @@
 
   function renderSlidesInfo(info) {
     slidesInfo = info;
+    $slidesRemove.hidden = !info?.version;
     if (!info?.version) {
       $slidesCurrent.textContent = "尚未上傳報告。首頁會顯示「報告即將上線」。";
       $slidesCurrentLink.hidden = true;
@@ -880,6 +886,39 @@
     }
   });
 
+  function setSlidesBusy(busy) {
+    for (const el of [$slidesUpload, $slidesFile, $slidesNewTitle, $slidesTitle, $slidesRename, $slidesRemove]) {
+      el.disabled = busy;
+    }
+  }
+
+  $slidesRemove.addEventListener("click", async () => {
+    const target = slidesInfo;
+    if (!target?.version) return;
+    if (!confirm(`確定要移除「${target.title || "事工報告"}」嗎？首頁會改為顯示「報告即將上線」，移除後無法復原。`)) return;
+    setSlidesBusy(true);
+    $slidesStatus.textContent = "正在移除報告…";
+    try {
+      // 先移除設定，首頁立刻停止引用；再清掉各頁圖片
+      await deleteDoc(doc(db, "siteContent", "homeSlides"));
+      renderSlidesInfo(null);
+      try {
+        await deleteReportPages(target.version, target.pageCount ?? 0);
+        $slidesStatus.textContent = "報告已移除。";
+      } catch (err) {
+        console.warn("刪除報告頁面失敗", err);
+        $slidesStatus.textContent = "報告已從首頁移除，但有部分頁面圖片未能從資料庫清除。";
+      }
+    } catch (err) {
+      console.warn("移除報告失敗", err);
+      $slidesStatus.textContent = err.code === "permission-denied"
+        ? "沒有移除權限，請確認 Firestore 規則已重新發布。"
+        : "移除失敗，請再試一次。";
+    } finally {
+      setSlidesBusy(false);
+    }
+  });
+
   $slidesForm.addEventListener("submit", async event => {
     event.preventDefault();
     const file = $slidesFile.files[0];
@@ -889,9 +928,7 @@
       return;
     }
 
-    $slidesUpload.disabled = true;
-    $slidesFile.disabled = true;
-    $slidesNewTitle.disabled = true;
+    setSlidesBusy(true);
     const previous = slidesInfo;
     const version = Date.now().toString(36);
     let written = 0;
@@ -943,9 +980,7 @@
       if (written) deleteReportPages(version, written).catch(() => {});
     } finally {
       pdf?.destroy();
-      $slidesUpload.disabled = false;
-      $slidesFile.disabled = false;
-      $slidesNewTitle.disabled = false;
+      setSlidesBusy(false);
     }
   });
 

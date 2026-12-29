@@ -197,9 +197,9 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: var(--fs-sm);
-      line-height: 1.55;
+      gap: 2px;
+      font-size: var(--fs-md);
+      line-height: 1.5;
       color: var(--surface-fg-2);
     }
 
@@ -253,16 +253,16 @@
         min-height: 150px;
         transform: none;
       }
-      /* inner 改回文件流，pond 的高度就由文字決定，shape 再撐滿它 */
-      .pond__inner { position: static; }
+      /* inner 改回文件流，pond 的高度就由文字決定，shape 再撐滿它。
+         用 relative 不用 static：shape 是 absolute，static 的文字會被它蓋住 */
+      .pond__inner { position: relative; }
       /* 交錯上下錯位，保留一點拼貼感 */
       .pond:nth-child(even) { margin-top: 26px; }
       .pond:nth-child(odd)  { margin-bottom: 26px; }
       .pond:has(.pond__shape:hover) { transform: none; }
       .pond.is-lifted { transform: scale(1.06); }
       .pond__inner { padding: 24% 16%; }
-      .pond__name { font-size: var(--fs-sm); }
-      .pond__items { font-size: var(--fs-2xs); }
+      .pond__items { font-size: var(--fs-sm); }
     }
 
     .page-hero:has(.serve-nav) { padding-bottom: clamp(24px, 5vw, 64px); }
@@ -352,7 +352,6 @@
       }
       .serve-fields__overview > .section-head,
       .serve-fields__overview .pond-field { margin-block: 0; }
-      .serve-fields__overview .pond__items { font-size: var(--fs-xs); }
     }
 
     @media (max-width: 380px) {

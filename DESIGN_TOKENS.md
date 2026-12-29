@@ -48,7 +48,7 @@
 
 | Token | 值 | 吸收的舊值 | 用途 |
 |---|---|---|---|
-| `--fs-3xs` | 11px | 10 · 11 | SVG 微標籤（node-en、core-en） |
+| `--fs-3xs` | 11px | 10 · 11 | SVG 微標籤（core-en） |
 | `--fs-2xs` | 12px | 12 · 12.5 | hint、badge、scroll-hint |
 | `--fs-sm` | 14px | 13 · 13.5 · 14 · 14.5 | 次要內文、eyebrow、desc、表單 label |
 | `--fs-md` | 16px | 15 · 15.5 · 16 · .95rem | 內文基準 |

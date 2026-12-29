@@ -141,6 +141,8 @@ function fill(card, a) {
   const img = figure?.querySelector("img");
   if (img) {
     if (a.imageUrl) {
+      // 圖檔讀不到（例如預設圖還沒上傳）就收起圖框，不顯示破圖
+      img.addEventListener("error", () => hide(figure, true), { once: true });
       img.src = a.imageUrl;
       img.alt = [a.region, a.name].filter(Boolean).join("．");
       hide(figure, false);

@@ -191,7 +191,7 @@
 
   /* 字級 —— 10 階，全部靜態。原本是 27 階靜態 + 15 組各自手寫的 clamp；
      流體字級已全數移除，改由下方 @media (max-width: 700px) 統一降階。 */
-  --fs-3xs:  11px;   /* SVG 微標籤（node-en、core-en）      收 10 / 11 */
+  --fs-3xs:  11px;   /* SVG 微標籤（core-en）      收 10 / 11 */
   --fs-2xs:  12px;   /* hint、badge、scroll-hint            收 12 / 12.5 */
   --fs-sm:   14px;   /* 次要內文、eyebrow、desc、表單 label 收 13 / 13.5 / 14 / 14.5 */
   --fs-md:   16px;   /* 內文基準                            收 15 / 15.5 / 16 */
@@ -1171,16 +1171,9 @@ br.br-desktop { display: inline; }
   stroke-width: 1;
   transition: r .35s ease, fill .35s ease;
 }
-.node-en {
-  font-family: var(--font-en);
-  font-size: var(--fs-3xs); letter-spacing: var(--ls-track);
-  fill: var(--text-on-dark);
-  text-anchor: middle; dominant-baseline: central;
-  pointer-events: none;
-}
 .node-zh {
   font-family: var(--font-brand); font-weight: var(--fw-semibold);
-  font-size: var(--fs-xl); letter-spacing: var(--ls-caps);
+  font-size: var(--fs-3xl); letter-spacing: var(--ls-caps);
   fill: var(--text-on-dark);
   text-anchor: middle; dominant-baseline: central;
   pointer-events: none;
@@ -1271,7 +1264,7 @@ br.br-desktop { display: inline; }
 .orbit:has(.copy-item.c-r:hover) .node-r .node-disc,
 .orbit:has(.copy-item.c-i:hover) .node-i .node-disc,
 .orbit:has(.copy-item.c-a:hover) .node-a .node-disc {
-  r: 68;
+  r: 93;
   fill: rgba(255, 255, 255, .42);
 }
 .node-group:hover .node-halo,
@@ -1303,8 +1296,7 @@ br.br-desktop { display: inline; }
   .copy-item h3 { font-size: var(--fs-xl); margin-bottom: 6px; }
   .copy-item p { font-size: var(--fs-sm); line-height: var(--lh-body); }
   .core-brand { font-size: var(--fs-4xl); }
-  .node-zh { font-size: var(--fs-2xl); }
-  .node-en { font-size: var(--fs-3xs); }
+  .node-zh { font-size: var(--fs-4xl); }
 }
 
 @media (prefers-reduced-motion: reduce) {

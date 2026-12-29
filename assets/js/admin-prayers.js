@@ -12,6 +12,13 @@ const COLLECTION = "prayerArticles";
 const IMAGE_MAX_EDGE = 900;        // 前台卡片用不到更大
 const IMAGE_MAX_CHARS = 350000;    // data URL 長度上限；文章整筆要留在 Firestore 1 MiB 內
 
+// 預設圖片：文章的 imageUrl 直接存這個路徑，之後換圖只要覆蓋同名檔案
+const PRESET_IMAGES = [
+  { label: "單身", url: "assets/img/prayer-default-single.webp" },
+  { label: "夫妻", url: "assets/img/prayer-default-couple.webp" },
+  { label: "家庭", url: "assets/img/prayer-default-family.webp" },
+];
+
 // 服事頁目前寫死的內容；「以目前頁面內容建立」時帶入，省得重新打字
 const SEED = {
   region: "位在肯亞的宣教士夫妻",
@@ -51,6 +58,7 @@ export function createPrayerAdmin({ db }) {
   const $imageEmpty = $("prayerImageEmpty");
   const $imageFile = $("prayerImageFile");
   const $imageRemove = $("btnPrayerImageRemove");
+  const $imagePresets = $("prayerImagePresets");
   const $items = $("prayerItems");
   const $addItem = $("btnAddPrayerItem");
   const $save = $("btnPrayerSave");
@@ -89,6 +97,7 @@ export function createPrayerAdmin({ db }) {
         const img = document.createElement("img");
         img.src = article.imageUrl;
         img.alt = "";
+        img.addEventListener("error", () => img.remove());
         thumb.append(img);
       }
 
@@ -193,7 +202,9 @@ export function createPrayerAdmin({ db }) {
     const src = state?.previewUrl || state?.url;
     $imagePreview.hidden = !src;
     $imageEmpty.hidden = Boolean(src);
+    $imageEmpty.textContent = "尚未設定圖片";
     $imageRemove.hidden = !src;
+    for (const b of $imagePresets.children) b.setAttribute("aria-pressed", String(b.dataset.url === state?.url));
     if (src) $imagePreview.src = src;
     else $imagePreview.removeAttribute("src");
   }
@@ -244,6 +255,24 @@ export function createPrayerAdmin({ db }) {
     renumber();
   });
   $addItem.addEventListener("click", () => addItem());
+
+  $imagePresets.replaceChildren(...PRESET_IMAGES.map(({ label, url }) => {
+    const b = button(label, () => {
+      setImage({ url });
+      $imageFile.value = "";
+      $status.textContent = "";
+    }, { label: `使用預設圖片：${label}` });
+    b.dataset.url = url;
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  }));
+  // 圖檔讀不到（例如預設圖還沒放進 assets/img）時，用文字說明取代破圖
+  $imagePreview.addEventListener("error", () => {
+    if (!imageState) return;
+    $imagePreview.hidden = true;
+    $imageEmpty.hidden = false;
+    $imageEmpty.textContent = "找不到圖檔";
+  });
 
   $imageFile.addEventListener("change", () => {
     const file = $imageFile.files[0];
