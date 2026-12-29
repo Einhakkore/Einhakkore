@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 47 104 104" width="312" height="312" fill="none">
+  <title>心理諮商與心理評估</title>
+  <g id="icon-secondary" stroke="#94C8DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M65 139V125C53 119 45 107 45 93A34 34 0 0 1 79 59C98 59 111 73 111 91L119 107H111V117A9 9 0 0 1 102 126H95V139"/>
+  </g>
+  <g id="icon" stroke="#F6F1EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60.5 110C67.5 102 76.5 91 76.5 81C76.5 76.5 74 74 70.5 74C67 74 64.5 76.5 64.5 81C64.5 88 70.5 91 75.5 96C79.5 100 80.5 105 85 105C89.5 105 90 98 95.5 98"/>
+  </g>
+</svg>

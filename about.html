@@ -210,12 +210,12 @@
 
     .team-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
-      max-width: 980px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px clamp(28px, 3vw, 40px);
+      max-width: 1200px;
       margin: 0 auto;
     }
-    @media (max-width: 820px) { .team-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1000px) { .team-grid { max-width: 720px; grid-template-columns: 1fr; } }
 
     /* 人物卡：不放照片，用字母印記 + 一段「為什麼投入」的自述 */
     .person-card {
@@ -231,8 +231,7 @@
       margin: 0 0 6px;
     }
     .person-card__role {
-      font-family: var(--font-en);
-      font-size: var(--fs-sm); letter-spacing: var(--ls-caps);
+      font-size: var(--fs-md); line-height: var(--lh-title); letter-spacing: var(--ls-wide);
       color: var(--surface-accent);
       margin-bottom: 22px;
     }
@@ -428,25 +427,19 @@
     @media (max-width: 1000px) { .field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    /* 不做成「圓角卡片 + icon」：拿掉外框與底色，讓水滴形的照片自己當主體，
-       名稱與人數掛在照片下方。形狀的辨識度取代了框線的分隔功能。 */
+    /* 不做成「圓角卡片 + icon」：拿掉外框與底色，讓線條 icon 自己當主體，
+       名稱與人數掛在 icon 下方。 */
     .field-card {
       display: flex; flex-direction: column; align-items: center;
       text-align: center;
       padding: 0 4px;
     }
-    .field-card__figure {
-      width: 100%;
-      max-width: 118px;
+    .field-card__icon {
+      width: 72px; height: 72px;
       margin: 0 0 18px;
       transition: transform .45s cubic-bezier(.16, 1, .3, 1);
     }
-    .field-card:hover .field-card__figure { transform: translateY(-4px); }
-    /* 深底上的照片壓一層暖色調，跟全站的攝影調性一致 */
-    .field-card__figure .flow-figure__frame {
-      background: rgba(255, 255, 255, .05);
-    }
-    .field-card__figure img { filter: sepia(.12) saturate(.86) brightness(.92); }
+    .field-card:hover .field-card__icon { transform: translateY(-4px); }
     .field-card__name {
       font-size: var(--fs-md); letter-spacing: var(--ls-wide);
       color: var(--surface-fg);
@@ -975,7 +968,7 @@
       <div class="team-grid">
         <article class="person-card" data-scr-fade>
           <h3 class="person-card__name">Ewan</h3>
-          <div class="person-card__role">CO-FOUNDER · 核心同工</div>
+          <div class="person-card__role">共同創辦人</div>
           <blockquote class="person-card__quote">
             <span class="quote-mark quote-mark--open" aria-hidden="true">“</span>
             <p>2013年領受全職呼召，2023 赴以色列國際志工服事中深刻看見宣教士真實需求。因著對宣教士關顧的負擔，赴以色列希伯來大學攻讀非營利組織管理碩士，讓每位跨文化宣教士都能富有熱忱且身心靈健康的走在服事神的道路上。</p>
@@ -985,10 +978,20 @@
 
         <article class="person-card" data-scr-fade>
           <h3 class="person-card__name">Yu</h3>
-          <div class="person-card__role">CO-FOUNDER · 核心同工</div>
+          <div class="person-card__role">共同創辦人</div>
           <blockquote class="person-card__quote">
             <span class="quote-mark quote-mark--open" aria-hidden="true">“</span>
             <p>從陪伴多名宣教士朋友開始，了解到宣教士也是有血有肉的人，也有生活、生命各方面的需要。完成神國的使命，不只是一線宣教士的單打獨鬥，更是後方網絡一同的支援前線，每個人都能參與！</p>
+            <span class="quote-mark quote-mark--close" aria-hidden="true">”</span>
+          </blockquote>
+        </article>
+
+        <article class="person-card" data-scr-fade>
+          <h3 class="person-card__name">Momo</h3>
+          <div class="person-card__role">品牌與數位體驗總監</div>
+          <blockquote class="person-card__quote">
+            <span class="quote-mark quote-mark--open" aria-hidden="true">“</span>
+            <p>在這裡我不是一個執行設計的設計者，我想透過我的專業幫助這個平台，讓原本分散的關顧資源、專業與支持力量，有更清楚的方式被看見，也讓正在尋求幫助的人，能夠更容易找到同行的夥伴跟資源。</p>
             <span class="quote-mark quote-mark--close" aria-hidden="true">”</span>
           </blockquote>
         </article>
@@ -998,7 +1001,7 @@
   </section>
 
   <div class="team-network-transition" data-surface="dark">
-    <p class="wrap">關顧的力量，不只來自我們兩個人，更來自每一位願意同行的夥伴。</p>
+    <p class="wrap">關顧的力量，不只來自我們三個人，更來自每一位願意同行的夥伴。</p>
   </div>
 
   <!-- ============================ OUR NETWORK · 我們的網絡 ============================ -->
@@ -1047,56 +1050,31 @@
           </div>
           <p class="net-block__note">來自不同領域的基督徒工作者，願意在需要出現時提供專業協助。<br>我們負責接住需求、進行媒合，並在過程中保護當事人的隱私。</p>
 
-          <!-- 照片取自 Unsplash，以物件與情境呈現各領域，不放可辨識的夥伴本人。
+          <!-- icon：assets/img/field-{領域代號}.svg，代號與 data-fact 相同。
                人數改頁面底部的 ABOUT_FACTS。 -->
           <div class="field-grid">
             <div class="field-card">
-              <figure class="flow-figure flow-figure--mask field-card__figure" data-flow-parallax
-                      data-flow-mask="01-spring">
-                <div class="flow-figure__frame">
-                  <img src="https://images.unsplash.com/photo-1604881990409-b9f246db39da?w=300&q=80&auto=format&fit=crop" alt="兩個人隔著桌子對坐談話" loading="lazy" decoding="async">
-                </div>
-              </figure>
+              <img class="field-card__icon" src="assets/img/field-counseling.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
               <span class="field-card__name"><span class="kw">心理諮商／</span><span class="kw">心理評估</span></span>
               <span class="field-card__count"><b data-fact="counseling">—</b>位</span>
             </div>
             <div class="field-card">
-              <figure class="flow-figure flow-figure--mask field-card__figure" data-flow-parallax
-                      data-flow-mask="02-embrace">
-                <div class="flow-figure__frame">
-                  <img src="https://images.unsplash.com/photo-1700832082200-af7deeb63d9b?w=300&q=80&auto=format&fit=crop" alt="聽診器與血壓計" loading="lazy" decoding="async">
-                </div>
-              </figure>
+              <img class="field-card__icon" src="assets/img/field-medical.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
               <span class="field-card__name">醫療諮詢</span>
               <span class="field-card__count"><b data-fact="medical">—</b>位</span>
             </div>
             <div class="field-card">
-              <figure class="flow-figure flow-figure--mask field-card__figure" data-flow-parallax
-                      data-flow-mask="03-stream">
-                <div class="flow-figure__frame">
-                  <img src="https://images.unsplash.com/photo-1709534486708-fb8f94150d0a?w=300&q=80&auto=format&fit=crop" alt="財務報表上的計算機" loading="lazy" decoding="async">
-                </div>
-              </figure>
+              <img class="field-card__icon" src="assets/img/field-finance.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
               <span class="field-card__name"><span class="kw">財務／</span><span class="kw">保險規劃</span></span>
               <span class="field-card__count"><b data-fact="finance">—</b>位</span>
             </div>
             <div class="field-card">
-              <figure class="flow-figure flow-figure--mask field-card__figure" data-flow-parallax
-                      data-flow-mask="04-pool">
-                <div class="flow-figure__frame">
-                  <img src="https://images.unsplash.com/photo-1587740896339-96a76170508d?w=300&q=80&auto=format&fit=crop" alt="木桌上的小天秤" loading="lazy" decoding="async">
-                </div>
-              </figure>
+              <img class="field-card__icon" src="assets/img/field-legal.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
               <span class="field-card__name">法律協助</span>
               <span class="field-card__count"><b data-fact="legal">—</b>位</span>
             </div>
             <div class="field-card">
-              <figure class="flow-figure flow-figure--mask field-card__figure" data-flow-parallax
-                      data-flow-mask="05-dew">
-                <div class="flow-figure__frame">
-                  <img src="https://images.unsplash.com/photo-1654124803535-1b4bc3563871?w=300&q=80&auto=format&fit=crop" alt="手中托著一顆小地球儀" loading="lazy" decoding="async">
-                </div>
-              </figure>
+              <img class="field-card__icon" src="assets/img/field-tck.svg" alt="" width="72" height="72" loading="lazy" decoding="async">
               <span class="field-card__name"><span class="kw">TCKs／</span><span class="kw">ATCK</span></span>
               <span class="field-card__count"><b data-fact="tck">—</b>位</span>
             </div>
