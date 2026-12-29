@@ -21,7 +21,7 @@ async function init(root) {
   const $stage = root.querySelector(".slides-stage");
   const $track = root.querySelector("[data-slides-track]");
   const $status = root.querySelector("[data-slides-status]");
-  const $name = root.querySelector("[data-slides-name]");
+  const $name = document.querySelector("[data-slides-name]"); // 區塊標題，在 viewer 外面
   const $controls = root.querySelector("[data-slides-controls]");
   const $prevs = root.querySelectorAll("[data-slides-prev]");
   const $nexts = root.querySelectorAll("[data-slides-next]");

@@ -63,14 +63,14 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "TMCN(台灣關顧網絡) 是什麼樣的事工？",
-        "acceptedAnswer": { "@type": "Answer", "text": "TMCN(台灣關顧網絡)是一個為跨文化宣教士提供陪伴、資源整合與關顧網絡的支持事工。我們透過推廣了解（Research）、資源整合（Integrate）與關顧陪伴（Accompany）三個方向，成為宣教士在後方穩定的支持。" } },
+      { "@type": "Question", "name": "TMCN是什麼樣的事工？",
+        "acceptedAnswer": { "@type": "Answer", "text": "TMCN是一個為跨文化宣教士提供陪伴、資源整合與關顧網絡的支持事工。我們透過「推廣與研究」、「資源整合」、「關顧陪伴」三個方向，成為宣教士在後方穩定的支持。" } },
       { "@type": "Question", "name": "宣教士可以向TMCN(台灣關顧網絡)尋求哪些協助？",
-        "acceptedAnswer": { "@type": "Answer", "text": "我們整合心理、醫療、財務規劃等不同專業領域的基督徒資源，依照宣教士的實際需要主動媒合，也為回國述職或轉換期的宣教夥伴協尋住宿。你可以透過聯絡表單告訴我們你的需要。" } },
-      { "@type": "Question", "name": "什麼是 MissionBNB 宣教士住宿？",
-        "acceptedAnswer": { "@type": "Answer", "text": "MissionBNB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在宣教住宿頁瀏覽目前的房源；如果你願意提供住宿空間，也歡迎與我們聯繫。" } },
+        "acceptedAnswer": { "@type": "Answer", "text": "我們整合心理、醫療、財務規劃等不同專業領域且明白宣教士處境的資源，依照宣教士的實際需要媒合，也為回國述職或轉換期的宣教夥伴協尋住宿。你可以透過聯絡表單告訴我們你的需要。" } },
+      { "@type": "Question", "name": "什麼是 MissionBnB 宣教士住宿？",
+        "acceptedAnswer": { "@type": "Answer", "text": "MissionBnB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在宣教住宿頁瀏覽目前的房源；如果你願意提供住宿空間，也歡迎與我們聯繫。" } },
       { "@type": "Question", "name": "我是專業人士，可以如何加入資源整合平台？",
-        "acceptedAnswer": { "@type": "Answer", "text": "無論你的專業是心理諮商、醫療、財務、教育或其他領域，都可以在參與我們頁面填寫專業資源表單。我們會在宣教士有相關需要時，與你聯繫並協助媒合。" } },
+        "acceptedAnswer": { "@type": "Answer", "text": "無論你的專業是心理諮商、醫療、財務、教育或其他領域，都可以在參與我們頁面填寫專業資源表單。參加完培訓後，等待有宣教士需要的時候，小幫手會與您聯繫，進行媒合。" } },
       { "@type": "Question", "name": "如何奉獻支持，或為宣教士代禱？",
         "acceptedAnswer": { "@type": "Answer", "text": "你可以透過奉獻支持頁面了解奉獻方式，也可以加入禱告同行，或訂閱我們的代禱信，定期收到宣教士的代禱事項與事工更新。" } }
     ]
@@ -288,10 +288,11 @@
     <div class="section-head section-head--center section-head--on-dark reveal">
       <div class="section-num">Report</div>
       <div class="section-eyebrow">事工報告</div>
+      <!-- 標題由後台「報告名稱」控制，home-slides.js 讀到後填入並顯示 -->
+      <h2 id="slidesTitle" data-slides-name hidden>事工報告</h2>
     </div>
 
     <div class="slides-viewer reveal" data-slides role="region" aria-roledescription="carousel" aria-labelledby="slidesTitle" tabindex="0">
-      <p class="slides-name" data-slides-name hidden></p>
       <div class="slides-stage">
         <div class="slides-track" data-slides-track></div>
         <p class="slides-status" data-slides-status role="status">報告載入中…</p>
@@ -348,7 +349,7 @@
       <details class="faq-item" name="faq">
         <summary><h3>什麼是 MissionBnB 宣教士住宿？</h3><span class="faq-icon" aria-hidden="true"></span></summary>
         <div class="faq-answer">
-          <p>MissionBNB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在<a href="resources.html#housing">宣教住宿頁</a>瀏覽目前的房源；如果你願意提供住宿空間，也歡迎<a href="contact.html?topic=hosting#contactForm">與我們聯繫</a>。</p>
+          <p>MissionBnB 是為回國述職或處於轉換期的跨文化宣教士，提供安心落腳空間的住宿計畫。你可以在<a href="resources.html#housing">宣教住宿頁</a>瀏覽目前的房源；如果你願意提供住宿空間，也歡迎<a href="contact.html?topic=hosting#contactForm">與我們聯繫</a>。</p>
         </div>
       </details>
       <details class="faq-item" name="faq">
