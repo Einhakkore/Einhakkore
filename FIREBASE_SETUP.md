@@ -158,6 +158,7 @@ initializeAppCheck(app, {
   轉成圖片（長邊 1600 px、壓縮到每頁 1 MB 以內），一頁一筆存進 `reportPages`。
 - `siteContent/homeSlides` 記錄目前的版本、名稱、頁數與頁面比例；
   上傳新報告後，舊版本的頁面會自動刪除。
+- 「移除報告」會刪除 `siteContent/homeSlides` 與該版本的所有頁面，首頁改顯示「報告即將上線」。
 - 首頁只讀圖片，看到哪頁才讀哪頁；前台沒有 PDF 檔，也不提供下載。
 - 上限 60 頁。免費方案每天 5 萬次讀取，每位訪客約用掉「翻閱頁數 + 1」次。
 
@@ -165,6 +166,9 @@ initializeAppCheck(app, {
 
 - 後台「代禱事項」（`admin.html#prayers`）的文章存在 `prayerArticles`。
 - 照片上傳時縮到長邊 900 px 並壓縮，直接存在文章的 `imageUrl` 欄位。
+- 也可以選預設圖片，`imageUrl` 會存成檔案路徑。圖檔放在 `assets/img/`，建議直式 4:5（800 × 1000 px）：
+  `prayer-default-single.webp`（單身）、`prayer-default-couple.webp`（夫妻）、
+  `prayer-default-family.webp`（家庭）。檔案還沒放上去時，服事頁會先不顯示圖片。
 - 訪客只讀得到 `published == true` 的文章；沒有任何已發布文章時，
   服事頁顯示 HTML 裡寫死的預設內容。
 

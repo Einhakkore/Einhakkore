@@ -92,16 +92,6 @@
 }
 
 /* 報告名稱 */
-.slides-name {
-  margin: 0 0 14px;
-  text-align: center;
-  font-family: var(--font-brand); font-weight: var(--fw-semibold);
-  font-size: var(--fs-xl);
-  letter-spacing: var(--ls-wide);
-  color: var(--surface-fg-2);
-}
-.slides-name[hidden] { display: none; }
-
 /* 一般狀態：兩側箭頭與 dots 收起，只用下方控制列 */
 .slides-side,
 .slides-dots { display: none; }
@@ -125,7 +115,6 @@
   transform: none; filter: none; will-change: auto;
   opacity: 1;
 }
-.slides-viewer.is-fullscreen .slides-name { margin: 0; color: rgba(255, 255, 255, .82); }
 .slides-viewer.is-fullscreen .slides-stage {
   width: min(100%, calc((100dvh - 140px) * var(--slides-ratio-num, 1.7778)));
   flex: 0 0 auto;

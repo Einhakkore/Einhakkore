@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 47 104 104" width="312" height="312" fill="none">
+  <title>財務與保險規劃</title>
+  <g id="icon-secondary" stroke="#94C8DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M75 137H50A8 8 0 0 1 42 129V67A8 8 0 0 1 50 59H92A8 8 0 0 1 100 67V79"/>
+    <path d="M56 74H86"/>
+    <path d="M56 91H57M71 91H72M56 106H57M71 106H72M56 121H57M71 121H72"/>
+  </g>
+  <g id="icon" stroke="#F6F1EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M104 92L123 99V113C123 126 115 134 104 139C93 134 85 126 85 113V99Z"/>
+    <path d="M96 115L102 121L113 109"/>
+  </g>
+</svg>

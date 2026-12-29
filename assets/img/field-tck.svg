@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 47 104 104" width="312" height="312" fill="none">
+  <title>TCKs與ATCK</title>
+  <g id="icon-secondary" stroke="#94C8DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46.5 98A34 34 0 1 1 112.5 102"/>
+    <path d="M47 84H113"/>
+    <path d="M80 58C71 66 66 76 66 90"/>
+    <path d="M80 58C89 66 94 78 94 92C94 97 93.5 101 92.5 105"/>
+  </g>
+  <g id="icon" stroke="#F6F1EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70.5 108A8.5 8.5 0 0 1 53.5 108A8.5 8.5 0 0 1 70.5 108Z"/>
+    <path d="M45 139V136A17 17 0 0 1 79 136V139"/>
+    <path d="M110.5 116A6.5 6.5 0 0 1 97.5 116A6.5 6.5 0 0 1 110.5 116Z"/>
+    <path d="M91 139A13 13 0 0 1 117 139"/>
+  </g>
+</svg>

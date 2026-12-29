@@ -197,9 +197,9 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: var(--fs-sm);
-      line-height: 1.55;
+      gap: 2px;
+      font-size: var(--fs-md);
+      line-height: 1.5;
       color: var(--surface-fg-2);
     }
 
@@ -253,16 +253,16 @@
         min-height: 150px;
         transform: none;
       }
-      /* inner 改回文件流，pond 的高度就由文字決定，shape 再撐滿它 */
-      .pond__inner { position: static; }
+      /* inner 改回文件流，pond 的高度就由文字決定，shape 再撐滿它。
+         用 relative 不用 static：shape 是 absolute，static 的文字會被它蓋住 */
+      .pond__inner { position: relative; }
       /* 交錯上下錯位，保留一點拼貼感 */
       .pond:nth-child(even) { margin-top: 26px; }
       .pond:nth-child(odd)  { margin-bottom: 26px; }
       .pond:has(.pond__shape:hover) { transform: none; }
       .pond.is-lifted { transform: scale(1.06); }
       .pond__inner { padding: 24% 16%; }
-      .pond__name { font-size: var(--fs-sm); }
-      .pond__items { font-size: var(--fs-2xs); }
+      .pond__items { font-size: var(--fs-sm); }
     }
 
     .page-hero:has(.serve-nav) { padding-bottom: clamp(24px, 5vw, 64px); }
@@ -352,7 +352,6 @@
       }
       .serve-fields__overview > .section-head,
       .serve-fields__overview .pond-field { margin-block: 0; }
-      .serve-fields__overview .pond__items { font-size: var(--fs-xs); }
     }
 
     @media (max-width: 380px) {
@@ -829,8 +828,9 @@
     </svg>
 
   </div>
-  <h1>在前線與家鄉之間，<br>築起一張接住宣教士的網絡</h1>
-  <p>無論是您的專業恩賜、忠心守望，或是財務支持，都能成為滋潤宣教工人的泉源。</p>
+  <h1>在前線與家鄉之間<br>築起宣教士的關顧網絡</h1>
+  <p>無論是代禱守望、財務支持或是專業恩賜，都能成為滋潤神國工人的泉源。
+</p>
 
   <nav class="serve-nav" aria-label="參與方式">
     <a class="link-arrow" href="#watch">
@@ -872,7 +872,7 @@
           <img src="assets/img/serve-giving.webp" alt="" width="960" height="640" decoding="async">
         </span>
       </span>
-      <span>我可以奉獻服事</span>
+      <span>我可以奉獻支持</span>
       <span class="link-arrow__icon" aria-hidden="true"><svg class="serve-nav__down" width="12" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
     </a>
     <a class="link-arrow" href="#fields">
@@ -915,8 +915,8 @@
       <div class="section-head section-head--on-dark serve-feature__copy reveal">
         <div class="section-eyebrow serve-section-label">01 代禱守望 PRAY</div>
         <h2><span class="kw">成為守望者‧</span><wbr><span class="kw">以禱告托住前線</span></h2>
-        <p class="lead">事工的推展與宣教士的挑戰，最需要的是持續不斷的禱告遮蓋。</p>
-        <p class="lead watch-cta-copy">訂閱我們的代禱信，定期接收TMCN(台灣關顧網絡)的服事動態。</p>
+        <p class="lead">事工的推展需要的是持續不斷的禱告遮蓋。</p>
+        <p class="lead watch-cta-copy">訂閱我們的代禱信，定期接收TMCN的服事動態。</p>
         <a class="btn btn-primary" href="https://enhakkore.substack.com/" target="_blank" rel="noopener">
           訂閱代禱信
           <svg class="arr" width="16" height="14" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg>
@@ -977,7 +977,7 @@
       <div class="section-head section-head--on-dark reveal">
         <div class="section-eyebrow serve-section-label">02 奉獻支持 Support</div>
         <h2 id="serve-give-title">灌溉長遠的關顧事工</h2>
-        <p class="lead">TMCN(台灣關顧網絡)的運作仰賴主內肢體的愛心支持。<br>您的每一筆奉獻，將直接用於推動具體關顧專案與維持平台的日常行政營運。</p>
+        <p class="lead">TMCN的運作仰賴主內肢體的愛心支持。<br>您的每一筆奉獻，將直接用於推動具體關顧專案與維持平台的日常行政營運。</p>
       </div>
       <a class="btn btn-primary reveal" href="give.html">
         前往線上奉獻
@@ -999,7 +999,7 @@
     <div class="section-head section-head--on-dark reveal">
       <div class="section-eyebrow serve-section-label">03 專業服事 Resource</div>
       <h2 id="serve-professional-title"><span class="kw">用專業恩賜</span><wbr><span class="kw">加入網絡</span></h2>
-      <p class="lead">我們依據宣教士關顧架構，整合 8 個專業領域。透過您的專業恩賜服事跨文化同工。</p>
+      <p class="lead">我們依據宣教士關顧架構，整合 8 個專業領域，透過您的專業恩賜服事神國工人。</p>
     </div>
 
     <div class="serve-fields__ponds">
@@ -1135,12 +1135,12 @@
             <li>
               <span class="serve-steps__number" aria-hidden="true">02</span>
               <h3>裝備與加入</h3>
-              <p>透過短期培訓與宣教關顧理解的培力，預備您進入服事的位置。建立對前線工作的基本理解。</p>
+              <p>透過短期關顧培訓，預備您進入服事的位置，建立對前線工作的基本理解。</p>
             </li>
             <li>
               <span class="serve-steps__number" aria-hidden="true">03</span>
               <h3>媒合服事</h3>
-              <p>依照您的時間、技能與興趣，媒合合適的宣教士關顧需要，開始長期陪伴的關係。</p>
+              <p>依照您的時間、技能與興趣，媒合合適的資源需要，成為關顧網絡的一員，參與大使命。</p>
             </li>
           </ol>
         </div>

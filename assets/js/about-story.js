@@ -53,10 +53,10 @@
     return `<line class="${cls}" x1="${f1(a)}" y1="${f1(b)}" x2="${f1(c)}" y2="${f1(d)}"/>`;
   };
   // .fu 是電腦版的兩行全名，.sh 是手機版簡稱，由 CSS 決定顯示哪一個
-  const label = (p, x, y) =>
-    `<text class="fu" font-size="15" x="${f1(x)}" y="${f1(y - 4)}">${esc(p.lines[0])}</text>` +
-    `<text class="fu" font-size="15" x="${f1(x)}" y="${f1(y + 16)}">${esc(p.lines[1] || '')}</text>` +
-    `<text class="sh" font-size="29" x="${f1(x)}" y="${f1(y + 10)}">${esc(p.short)}</text>`;
+  const label = (p, x, y, size = 15, shortSize = 29) =>
+    `<text class="fu" font-size="${size}" x="${f1(x)}" y="${f1(y - size * .27)}">${esc(p.lines[0])}</text>` +
+    `<text class="fu" font-size="${size}" x="${f1(x)}" y="${f1(y + size * 1.07)}">${esc(p.lines[1] || '')}</text>` +
+    `<text class="sh" font-size="${shortSize}" x="${f1(x)}" y="${f1(y + shortSize * .35)}">${esc(p.short)}</text>`;
 
   const angle = i => -90 + i * 360 / resources.length;
   // 步驟 1–3 的散落位置：在整齊的角度與半徑上各加一點固定偏移
@@ -75,22 +75,22 @@
   function drawField(p, i) {
     const deg = -90 + i * 45;
     const [x, y] = xy(194, deg);
-    return `<g class="sec"><path d="${ring(161, 227, deg - 22.5, deg + 22.5)}"/>${label(p, x, y)}</g>`;
+    return `<g class="sec"><path d="${ring(155, 233, deg - 22.5, deg + 22.5)}"/>${label(p, x, y, 17, 33)}</g>`;
   }
   function drawAction(w, i) {
-    return `<g class="arc a${i}"><path d="${ring(229, 284, -150 + i * 120, -30 + i * 120)}"/>` +
+    return `<g class="arc a${i}"><path d="${ring(235, 288, -150 + i * 120, -30 + i * 120)}"/>` +
       `<text font-size="23"><textPath href="#${ID}${i}" startOffset="50%">${esc(w.ring)}</textPath></text></g>`;
   }
 
   const N = T.inner;
   const figure = `<svg viewBox="0 0 600 600" data-s="1" role="img" aria-label="關顧同心圓，會隨捲動變化">
 <defs>
-<path id="${ID}0" d="M${pt(247, -170)}A247 247 0 0 1 ${pt(247, -10)}"/>
-<path id="${ID}1" d="M${pt(264, 88)}A264 264 0 0 0 ${pt(264, -28)}"/>
-<path id="${ID}2" d="M${pt(264, 208)}A264 264 0 0 0 ${pt(264, 92)}"/>
+<path id="${ID}0" d="M${pt(252, -170)}A252 252 0 0 1 ${pt(252, -10)}"/>
+<path id="${ID}1" d="M${pt(269, 88)}A269 269 0 0 0 ${pt(269, -28)}"/>
+<path id="${ID}2" d="M${pt(269, 208)}A269 269 0 0 0 ${pt(269, 92)}"/>
 </defs>
 <g class="rings">
-<circle cx="300" cy="300" r="158"/><circle cx="300" cy="300" r="110"/><circle cx="300" cy="300" r="46"/>
+<circle cx="300" cy="300" r="152"/><circle cx="300" cy="300" r="110"/><circle cx="300" cy="300" r="46"/>
 <path d="M190 300H254M346 300H410"/>
 <text class="big" font-size="21" x="300" y="177">${esc(N.sender)}</text>
 <text class="big" font-size="20" x="300" y="231">${esc(N.self)}</text>

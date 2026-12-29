@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 47 104 104" width="312" height="312" fill="none">
+  <title>醫療諮詢</title>
+  <g id="icon-secondary" stroke="#94C8DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M66 102V115A23 23 0 0 0 112 115V104"/>
+  </g>
+  <g id="icon" stroke="#F6F1EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 61H51A5 5 0 0 0 46 66V82A20 20 0 0 0 86 82V66A5 5 0 0 0 81 61H77"/>
+    <path d="M122 94A10 10 0 0 1 102 94A10 10 0 0 1 122 94Z"/>
+  </g>
+</svg>
