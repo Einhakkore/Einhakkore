@@ -544,10 +544,6 @@ body.is-scrolled .header-inner {
   height: 40px; width: auto; display: block;
   transition: opacity .45s cubic-bezier(.16, 1, .3, 1);
 }
-/* 手機：logo 跟著螢幕縮，與選單鈕之間留得出空隙（高度按比例，不壓扁） */
-@media (max-width: 560px) {
-  .header-inner .logo img { width: clamp(180px, 56vw, 260px); height: auto; }
-}
 .logo .logo-dark { opacity: 0; }
 /* JS 接手前的起手式：深色頁的第一段是深底，先用亮字 logo */
 body[data-page="home"] .logo .logo-light,
